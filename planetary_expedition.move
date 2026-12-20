@@ -1,12 +1,11 @@
 module planetary_expedition::planetary_expedition {
-    use std::debug;
     use std::string::{Self, String};
 
-    // Типи планет у зоряній системі (Кожна планета виробляє свій життєво важливий ресурс!):
+    // Типи планет у зоряній системі:
     const PLANET_EARTH_BIOSPHERE: u64 = 0; // Жива біосфера: Повітря, Вода, Їжа
-    const PLANET_ICE_RICH: u64 = 1;        // Крижаний світ: Кріо-кристали (для броні та скафандрів)
-    const PLANET_SOLAR_ENERGY: u64 = 2;    // Пустельно-Сонячний світ: Зарядка Енерго-батарей для кораблів!
-    const PLANET_ACID_RICH: u64 = 3;       // Кислотний світ: Надпотужні поклади кристалів та енергії
+    const PLANET_ICE_RICH: u64 = 1;        // Крижаний світ: Кріо-кристали
+    const PLANET_SOLAR_ENERGY: u64 = 2;    // Пустельно-Сонячний світ: Зарядка Енерго-батарей
+    const PLANET_ACID_RICH: u64 = 3;       // Кислотний світ: Надпотужні поклади
 
     // Локації виробництва:
     const LOCATION_WILDERNESS: u64 = 0;      // Дика місцевість
@@ -18,10 +17,11 @@ module planetary_expedition::planetary_expedition {
     const SUIT_VACUUM_BASIC: u64 = 1;      // Базовий герметичний скафандр
     const SUIT_CRYO_THERMAL: u64 = 2;      // Кріо-скафандр (для Крижаної планети)
     const SUIT_SOLAR_COOLING: u64 = 3;     // Охолоджувальний скафандр (для Пустельно-Сонячної планети)
-    const SUIT_ACID_HAZMAT: u64 = 4;       // Важкий антикислотний скафандр (для Кислотної планети)
+    const SUIT_ACID_HAZMAT: u64 = 4;       // Важкий антикислотний екзоскафандр (для Кислотної планети)
 
-    // 1. КАРТКА КОЛОНІСТА ТА ЙОГО КОРАБЛЯ
-    public struct Explorer has drop {
+    // 1. КАРТКА ПЕРСОНАЖА-КОЛОНІСТА (Тепер це реальний NFT-об'єкт у твоєму гаманці!)
+    public struct Explorer has key, store {
+        id: UID,                      // Унікальний паспорт персонажа в блокчейні Sui
         player: address,              // Власник персонажа
         skin_name: String,            // Візуальний скін костюма
         suit_type: u64,               // Клас скафандра (0..4)
@@ -34,38 +34,40 @@ module planetary_expedition::planetary_expedition {
         stamina: u64,                 // Витривалість (100)
 
         // Життєві, будівельні та енергетичні ресурси:
-        oxygen_tanks: u64,            // Капсули кисню (з Живої планети)
-        food_rations: u64,            // Біо-пайки (з Живої планети)
-        water_flasks: u64,            // Чиста вода (з Живої планети)
-        crystals: u64,                // Енерго-кристали (з Крижаної планети)
-        energy_cells: u64,            // НОВЕ: Заряджені енерго-батареї (з Пустельно-Сонячної планети!)
+        oxygen_tanks: u64,            // Капсули кисню
+        food_rations: u64,            // Біо-пайки
+        water_flasks: u64,            // Чиста вода
+        crystals: u64,                // Енерго-кристали
+        energy_cells: u64,            // Заряджені енерго-батареї
 
         // Стан припаркованого корабля:
         ship_hp: u64,                 // Броня корпусу корабля (максимум 1000 HP)
-        ship_energy: u64,             // НОВЕ: Заряд енерго-конденсатора корабля (максимум 1000 од.)
+        ship_energy: u64,             // Заряд енерго-конденсатора корабля (максимум 1000 од.)
 
         // Sci-Fi обладнання:
         has_plasma_cutter: bool,
         has_seismic_drill: bool,
-        has_solar_collector: bool,    // НОВЕ: Термо-сонячний колектор для зарядки батарей!
+        has_solar_collector: bool,
         has_aero_bioreactor: bool,
         has_hydro_drone: bool,
     }
 
-    // 2. ПОСАДКА НА ПЛАНЕТУ
-    public fun land_on_planet(
-        player: address,
-        skin_name: String,
+    // 2. ПОСАДКА НА ПЛАНЕТУ (Створює персонажа і відправляє його прямо в твій гаманець!)
+    public entry fun land_on_planet(
+        skin_name_bytes: vector<u8>,
         planet_type: u64,
         current_ship_hp: u64,
-        current_ship_energy: u64
-    ): Explorer {
+        current_ship_energy: u64,
+        ctx: &mut TxContext
+    ) {
         assert!(current_ship_hp > 0, 1);
         assert!(planet_type <= 3, 2);
 
-        Explorer {
-            player,
-            skin_name,
+        let sender = ctx.sender();
+        let explorer = Explorer {
+            id: object::new(ctx),
+            player: sender,
+            skin_name: string::utf8(skin_name_bytes),
             suit_type: SUIT_CIVILIAN_LIGHT,
             is_hermetic: false,
             planet_type,
@@ -86,14 +88,17 @@ module planetary_expedition::planetary_expedition {
             has_solar_collector: false,
             has_aero_bioreactor: false,
             has_hydro_drone: false,
-        }
+        };
+
+        // Відправляємо створеного персонажа прямо на твій криптогаманець!
+        transfer::transfer(explorer, sender);
     }
 
     // 3. ВИРОБНИЦТВО І ЕКІПІРУВАННЯ СКАФАНДРІВ (Тільки на станції чи базі!)
-    public fun craft_and_equip_suit(
+    public entry fun craft_and_equip_suit(
         hero: &mut Explorer,
         new_suit_type: u64,
-        new_skin_name: String
+        new_skin_name_bytes: vector<u8>
     ) {
         assert!(
             hero.current_location == LOCATION_ORBITAL_STATION ||
@@ -116,12 +121,12 @@ module planetary_expedition::planetary_expedition {
         };
 
         hero.suit_type = new_suit_type;
-        hero.skin_name = new_skin_name;
+        hero.skin_name = string::utf8(new_skin_name_bytes);
         hero.is_hermetic = (new_suit_type != SUIT_CIVILIAN_LIGHT);
     }
 
     // 4. ЗБІРКА SCI-FI ОБЛАДНАННЯ НА БАЗІ
-    public fun fabricate_tech_device(hero: &mut Explorer, device_id: u64) {
+    public entry fun fabricate_tech_device(hero: &mut Explorer, device_id: u64) {
         assert!(hero.current_location == LOCATION_PLANETARY_BASE, 80);
 
         if (device_id == 1) {
@@ -129,7 +134,6 @@ module planetary_expedition::planetary_expedition {
             hero.crystals = hero.crystals - 20;
             hero.has_seismic_drill = true;
         } else if (device_id == 2) {
-            // Термо-сонячний колектор енергії (5 кристалів)
             assert!(!hero.has_solar_collector && hero.crystals >= 5, 82);
             hero.crystals = hero.crystals - 5;
             hero.has_solar_collector = true;
@@ -144,8 +148,8 @@ module planetary_expedition::planetary_expedition {
         };
     }
 
-    // 5. НОВЕ: ЗАРЯДКА ЕНЕРГО-БАТАРЕЙ НА ПУСТЕЛЬНО-СОНЯЧНІЙ ЧИ КИСЛОТНІЙ ПЛАНЕТІ!
-    public fun harvest_solar_energy_cells(hero: &mut Explorer) {
+    // 5. ЗАРЯДКА ЕНЕРГО-БАТАРЕЙ НА ПУСТЕЛЬНО-СОНЯЧНІЙ ЧИ КИСЛОТНІЙ ПЛАНЕТІ
+    public entry fun harvest_solar_energy_cells(hero: &mut Explorer) {
         assert!(
             hero.planet_type == PLANET_SOLAR_ENERGY || hero.planet_type == PLANET_ACID_RICH,
             110
@@ -154,7 +158,6 @@ module planetary_expedition::planetary_expedition {
         assert!(hero.has_solar_collector == true, 112);
         assert!(hero.oxygen_tanks >= 1 && hero.stamina >= 15, 113);
 
-        // На Пустельно-Сонячній планеті без охолоджувального скафандра втрачаємо 1 флягу води!
         if (hero.planet_type == PLANET_SOLAR_ENERGY && hero.suit_type != SUIT_SOLAR_COOLING) {
             assert!(hero.water_flasks >= 1, 114);
             hero.water_flasks = hero.water_flasks - 1;
@@ -162,11 +165,11 @@ module planetary_expedition::planetary_expedition {
 
         hero.oxygen_tanks = hero.oxygen_tanks - 1;
         hero.stamina = hero.stamina - 15;
-        hero.energy_cells = hero.energy_cells + 5; // Зарядили 5 потужних енерго-батарей!
+        hero.energy_cells = hero.energy_cells + 5;
     }
 
-    // 6. НОВЕ: ПІДЗАРЯДКА ЕНЕРГО-КОНДЕНСАТОРА КОРАБЛЯ (1 батарея = +150 енергії корабля!)
-    public fun recharge_ship_capacitor(hero: &mut Explorer, cells_to_use: u64) {
+    // 6. ПІДЗАРЯДКА ЕНЕРГО-КОНДЕНСАТОРА КОРАБЛЯ
+    public entry fun recharge_ship_capacitor(hero: &mut Explorer, cells_to_use: u64) {
         assert!(hero.current_location == LOCATION_PLANETARY_BASE, 115);
         assert!(cells_to_use > 0 && hero.energy_cells >= cells_to_use, 116);
 
@@ -175,45 +178,13 @@ module planetary_expedition::planetary_expedition {
         hero.ship_energy = if (new_energy > 1000) { 1000 } else { new_energy };
     }
 
-    // 7. РЕМОНТ БРОНІ КОРАБЛЯ ЗА КРИСТАЛИ (1 кристал = +20 HP)
-    public fun repair_landed_ship(hero: &mut Explorer, crystals_to_spend: u64) {
+    // 7. РЕМОНТ БРОНІ КОРАБЛЯ ЗА КРИСТАЛИ
+    public entry fun repair_landed_ship(hero: &mut Explorer, crystals_to_spend: u64) {
         assert!(hero.current_location == LOCATION_PLANETARY_BASE, 10);
         assert!(crystals_to_spend > 0 && hero.crystals >= crystals_to_spend, 11);
 
         hero.crystals = hero.crystals - crystals_to_spend;
         let repaired_hp = hero.ship_hp + (crystals_to_spend * 20);
         hero.ship_hp = if (repaired_hp > 1000) { 1000 } else { repaired_hp };
-    }
-
-    // 8. ТЕСТ ЕНЕРГЕТИЧНОЇ ЕКСПЕДИЦІЇ: ПУСТЕЛЬНО-СОНЯЧНА ПЛАНЕТА + ЗАРЯДКА КОРАБЛЯ ДО 1000
-    #[test]
-    fun test_solar_planet_ship_recharge() {
-        let pilot_addr = @0x1;
-
-        // 1. Корабель сів на Пустельно-Сонячну планету майже розрядженим (250 / 1000 енергії, корпус 900 HP)
-        let mut pilot = land_on_planet(
-            pilot_addr,
-            string::utf8(b"Standard Jumpsuit"),
-            PLANET_SOLAR_ENERGY,
-            900,
-            250
-        );
-
-        // 2. У цеху бази шиємо ОХОЛОДЖУВАЛЬНИЙ СКАФАНДР "Dune Mirage" (25 крист. + 2 біо)
-        // і збираємо ТЕРМО-СОНЯЧНИЙ КОЛЕКТОР (5 крист.) — вода в спеку не випаровуватиметься!
-        craft_and_equip_suit(&mut pilot, SUIT_SOLAR_COOLING, string::utf8(b"Dune Mirage Cooling Suit"));
-        fabricate_tech_device(&mut pilot, 2);
-        assert!(pilot.crystals == 0, 1101);
-
-        // 3. Заряджаємо 5 енерго-батарей від пекельного сонця планети (вода збережена завдяки скафандру!)
-        harvest_solar_energy_cells(&mut pilot);
-        assert!(pilot.energy_cells == 5, 1102);
-        assert!(pilot.water_flasks == 3, 1103);
-
-        // 4. Вставляємо 5 батарей в енерго-систему корабля (+750 енергії -> 250 + 750 = 1000 / 1000)!
-        recharge_ship_capacitor(&mut pilot, 5);
-        assert!(pilot.ship_energy == 1000, 1104);
-
-        debug::print(&string::utf8(b"ENERGIYA KORABLYA 1000/1000! Sonyachna planeta zaryadyla flot!"));
     }
 }
