@@ -1,6 +1,6 @@
 # EVE Frontier & Sui Move Smart Contracts
 
-A collection of production-ready smart contracts written in **Move** for **EVE Frontier** and the **Sui** ecosystem, focused on autonomous space infrastructure, player-driven economies, and anti-fraud security.
+A collection of production-ready smart contracts written in **Move** for **EVE Frontier** and the **Sui** ecosystem, focused on autonomous space infrastructure, player-driven economies, corporate governance, and planetary survival mechanics.
 
 ## Projects
 
@@ -18,6 +18,12 @@ An on-chain equity, governance, and dividend distribution system for space allia
 * **Multi-Round Dividend Payouts:** Fair proportional profit distribution across unlimited payout rounds (`dividend_round`) with double-claim protection.
 * **Shareholder Voting:** Weighted on-chain governance where `1 share = 1 vote`.
 * **Anti-Corruption Slashing:** Permanently blacklists traitors, freezes their payouts, and confiscates their shares back into the corporation's public pool.
+
+### 3. Planetary Expedition & Sci-Fi Survival RPG (`planetary_expedition.move`)
+An on-chain planetary landing, crafting, and interplanetary resource economy system:
+* **Specialized Spacesuits & Climate Protection:** Players fabricate and equip hermetic suits (`Vacuum`, `Cryo-Thermal`, `Solar-Cooling`, `Acid-Hazmat`) at stations or bases to survive harsh planetary environments.
+* **Sci-Fi Resource Extraction & Crafting:** Supports `Plasma Cutters`, `Seismic Laser Drills`, `Aero-Bioreactors` (oxygen & food synthesis), `Hydro-Drones`, and `Solar Collectors`.
+* **Interplanetary Supply & Ship Maintenance:** Balances life-rich biosphere worlds against resource-rich dead worlds, enabling players to trade life supplies for energy crystals, repair hull integrity (`HP`), and recharge ship capacitors (`Energy`) on the surface.
 
 ## Tech Stack
 * **Language:** Move (Sui Framework)
