@@ -9,7 +9,7 @@
   <div class="hud-top">
     <div class="panel">
       <h2>🚀 EVE FRONTIER // MODULAR ENGINE</h2>
-      <p id="status">⌨️ W/S — газ/гальма | A/D — поворот | Q/E — висота | Shift — форсаж | Пробіл — лазер</p>
+      <p id="status">⛏️ БУР | Коліщатко — змінити | ЛКМ — дія | W/A/S/D — рух</p>
     </div>
     <div class="panel"><button id="w" onclick="conn()">Підключити Slush</button></div>
   </div>
@@ -24,7 +24,7 @@
       <button style="background:#059669" onclick="createCorp()">🏢 Корпорація</button>
       <button style="background:#e11d48" onclick="createAllowlist()">🔐 Allowlist</button>
     </div>
-    <div class="panel" id="log">Модульний рушій готовий. Завантажуємо космос...</div>
+    <div class="panel" id="log">Модульний рушій готовий. Системи завантажено!</div>
   </div>
   <div id="space"></div>
 
@@ -36,6 +36,7 @@
     import { initSuits } from './fleet/suits.js';
     import { initShip } from './fleet/ship.js';
     import { initKeyboard } from './controls/keyboard.js';
+    import { initMouseMining } from './controls/mouse.js';
     import { initSurface } from './world/surface.js';
     import { initSui } from './blockchain/sui.js';
 
@@ -45,10 +46,47 @@
     const stations = initStations(core);
     const suits = initSuits(core);
     const keys = initKeyboard();
-    const shipCtrl = initShip(core, keys, resources, suits, stations);
+    const mouseMining = initMouseMining(core);
+    const shipCtrl = initShip(core, keys, resources, suits, stations, mouseMining);
+    const surface = initSurface(core, keys, mouseMining);
 
-    const surface = initSurface(core, keys, mouseMining); let isLanded = false; let lastPlanet = null; window.enterSurface = (p) => { isLanded = true; lastPlanet = p; const col = p?.userData?.resourceColor || 0xd97706; surface.setPlanetTheme(col, p?.userData?.name); document.getElementById('status').textContent = '🧑‍🚀 Висадка: ' + (p?.userData?.name || 'Планета') + ' | W/A/S/D — ходьба | Пробіл — стрибок'; }; window.exitSurface = () => { isLanded = false; if (lastPlanet) { const r = lastPlanet.userData.mesh.geometry.parameters.radius || 38; shipCtrl.mesh.position.set(lastPlanet.position.x, lastPlanet.position.y + r + 14, lastPlanet.position.z); } document.getElementById('status').textContent = '🚀 Космос | W/A/S/D — політ | Пробіл — лазер'; }; initSui(shipCtrl, suits);
-    core.startLoop(() => { if (isLanded) { surface.update(window.exitSurface); core.renderer.render(surface.scene, core.camera); return true; } planets.update(); if (!isLanded && window.enterSurface) { for (const p of planets.list) { const r = p.userData.mesh.geometry.parameters.radius || 20; if (shipCtrl.mesh.position.distanceTo(p.position) < r + 4) { window.enterSurface(p); break; } } } resources.update(); stations.update(shipCtrl.mesh.position); shipCtrl.update(); return false; });
+    let isLanded = false, lastPlanet = null;
+
+    window.enterSurface = (p) => {
+      isLanded = true; lastPlanet = p;
+      const col = p?.userData?.resourceColor || 0xd97706;
+      surface.setPlanetTheme(col, p?.userData?.name);
+      document.getElementById('status').textContent = '🧑‍🚀 Висадка: ' + (p?.userData?.name || 'Планета') + ' | Коліщатко — бур/зброя | ЛКМ — дія';
+    };
+
+    window.exitSurface = () => {
+      isLanded = false;
+      if (lastPlanet) {
+        const r = lastPlanet.userData.mesh.geometry.parameters.radius || 38;
+        shipCtrl.mesh.position.set(lastPlanet.position.x, lastPlanet.position.y + r + 14, lastPlanet.position.z);
+      }
+      document.getElementById('status').textContent = '⛏️ БУР | Коліщатко — змінити | ЛКМ — дія | W/A/S/D — рух';
+    };
+
+    initSui(shipCtrl, suits);
+    core.startLoop(() => {
+      if (isLanded) {
+        surface.update(window.exitSurface);
+        core.renderer.render(surface.scene, core.camera);
+        return true;
+      }
+      planets.update();
+      if (window.enterSurface) {
+        for (const p of planets.list) {
+          const r = p.userData.mesh.geometry.parameters.radius || 20;
+          if (shipCtrl.mesh.position.distanceTo(p.position) < r + 4) { window.enterSurface(p); break; }
+        }
+      }
+      resources.update();
+      stations.update(shipCtrl.mesh.position);
+      shipCtrl.update();
+      return false;
+    });
   </script>
 </body>
 </html>
