@@ -1,5 +1,4 @@
 export function initStations({ THREE, scene }) {
-  // 1. Орбітальна фортеця (Frontier Fortress)
   const station = new THREE.Group();
   const tower = new THREE.Mesh(
     new THREE.CylinderGeometry(1.1, 1.5, 14, 8),
@@ -14,10 +13,8 @@ export function initStations({ THREE, scene }) {
   station.position.set(18, 16, 48);
   scene.add(station);
 
-  // 2. Охоронні турелі навколо фортеці (4 шт.)
   const turrets = new Array();
-  const turretOffsets = [[-8, 3, 0], [8, 3, 0], [0, -5, 7], [0, -5, -7]];
-  for (const [ox, oy, oz] of turretOffsets) {
+  for (const [ox, oy, oz] of [[-8, 3, 0], [8, 3, 0], [0, -5, 7], [0, -5, -7]]) {
     const tGroup = new THREE.Group();
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.4), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 }));
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0x9f1239, emissiveIntensity: 0.6 }));
@@ -29,7 +26,6 @@ export function initStations({ THREE, scene }) {
     turrets.push(tGroup);
   }
 
-  // 3. Трирівнева мережа брам: Системна (1), Орбітальна (2), Планетарна (3)
   const createGate = (name, radius, pos, rotY, ringColor, portalColor) => {
     const gate = new THREE.Group();
     const outerRing = new THREE.Mesh(
@@ -37,14 +33,13 @@ export function initStations({ THREE, scene }) {
       new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.2, flatShading: true })
     );
     const innerEnergy = new THREE.Mesh(
-      new THREE.TorusGeometry(radius * 0.86, radius * 0.03, 8, 32),
+      new THREE.TorusGeometry(radius * 0.86, radius * 0.035, 8, 32),
       new THREE.MeshBasicMaterial({ color: ringColor })
     );
     const portalField = new THREE.Mesh(
       new THREE.CircleGeometry(radius * 0.84, 32),
-      new THREE.MeshBasicMaterial({ color: portalColor, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
-   
- );
+      new THREE.MeshBasicMaterial({ color: portalColor, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+    );
     gate.add(outerRing, innerEnergy, portalField);
     gate.position.set(...pos);
     gate.rotation.y = rotY;
@@ -54,10 +49,13 @@ export function initStations({ THREE, scene }) {
   };
 
   const gates = [
-    createGate("1. Системна брама (Міжзоряний сектор)", 14, [-42, 24, 28], 0.5, 0xa855f7, 0x7e22ce),
-    createGate("2. Орбітальна брама (Фортеця <-> Орбіта)", 9, [-18, 14, 44], 0.2, 0x38bdf8, 0x0284c7),
-     createGate("Планетарна брама: Сонячна планета #2", 7, [-14, 29, -22], 0.0, 0x10b981, 0x059669),
-    createGate("3. Планетарна брама (Поверхня планети #2)", 5.5, [-14, 29, -22], 0.0, 0x10b981, 0x059669)
+    createGate("Орбітальна брама: Фортеця (Альфа-2)", 9, [-18, 14, 44], 0.2, 0x38bdf8, 0x0284c7),
+    createGate("Орбітальна брама: Земля (Альфа-1)", 9, [52, 12, 22], -0.4, 0x10b981, 0x059669),
+    createGate("Орбітальна брама: Кріо-Світ (Альфа-3)", 9, [82, 34, -120], 0.6, 0x38bdf8, 0x0284c7),
+    createGate("СИСТЕМНА БРАМА: Альфа -> Сектор Бета", 15, [-42, 24, 28], 0.5, 0xa855f7, 0x7e22ce),
+    createGate("СИСТЕМНА БРАМА: Вхід у Сектор Бета", 15, [1355, 22, 35], 0.0, 0xa855f7, 0x7e22ce),
+    createGate("Орбітальна брама: Геліос-II (Бета-2)", 9, [1385, 16, 22], 0.2, 0xf59e0b, 0xd97706),
+    createGate("Орбітальна брама: Гляціс (Бета-3)", 9, [1475, 36, -140], -0.5, 0x38bdf8, 0x0284c7)
   ];
 
   return {
@@ -72,4 +70,3 @@ export function initStations({ THREE, scene }) {
     }
   };
 }
-
