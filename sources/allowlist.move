@@ -1,6 +1,6 @@
 /// Бойова модифікація торгового поста EVE Frontier:
 /// Перетворює стандартний список доступу на "Чорний список піратів" + "Режим бойової тривоги".
-module trade::allowlist;
+module eve_frontier_contracts::allowlist;
 
 use character::identity;
 use core::entity::Entity;
