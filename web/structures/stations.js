@@ -19,14 +19,8 @@ export function initStations({ THREE, scene }) {
   const turretOffsets = [[-8, 3, 0], [8, 3, 0], [0, -5, 7], [0, -5, -7]];
   for (const [ox, oy, oz] of turretOffsets) {
     const tGroup = new THREE.Group();
-    const base = new THREE.Mesh(
-      new THREE.BoxGeometry(1.4, 1.0, 1.4),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 })
-    );
-    const barrel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.15, 2.2, 6),
-      new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0x9f1239, emissiveIntensity: 0.6 })
-    );
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.4), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 }));
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0x9f1239, emissiveIntensity: 0.6 }));
     barrel.rotation.x = Math.PI / 2;
     barrel.position.z = 1.1;
     tGroup.add(base, barrel);
@@ -35,34 +29,45 @@ export function initStations({ THREE, scene }) {
     turrets.push(tGroup);
   }
 
-  // 3. Зоряна брама (Stargate)
-  const gate = new THREE.Group();
-  const outerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(9, 0.85, 10, 32),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.2, flatShading: true })
-  );
-  const innerEnergy = new THREE.Mesh(
-    new THREE.TorusGeometry(7.8, 0.25, 8, 32),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-  );
-  const portalField = new THREE.Mesh(
-    new THREE.CircleGeometry(7.6, 32),
-    new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
-  );
-  gate.add(outerRing, innerEnergy, portalField);
-  gate.position.set(-28, 12, 34);
-  gate.rotation.y = 0.45;
-  scene.add(gate);
+  // 3. Трирівнева мережа брам: Системна (1), Орбітальна (2), Планетарна (3)
+  const createGate = (name, radius, pos, rotY, ringColor, portalColor) => {
+    const gate = new THREE.Group();
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, radius * 0.09, 10, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.2, flatShading: true })
+    );
+    const innerEnergy = new THREE.Mesh(
+      new THREE.TorusGeometry(radius * 0.86, radius * 0.03, 8, 32),
+      new THREE.MeshBasicMaterial({ color: ringColor })
+    );
+    const portalField = new THREE.Mesh(
+      new THREE.CircleGeometry(radius * 0.84, 32),
+      new THREE.MeshBasicMaterial({ color: portalColor, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+    );
+    gate.add(outerRing, innerEnergy, portalField);
+    gate.position.set(...pos);
+    gate.rotation.y = rotY;
+    gate.userData = { name, radius, innerEnergy };
+    scene.add(gate);
+    return gate;
+  };
+
+  const gates = [
+    createGate("1. Системна брама (Міжзоряний сектор)", 14, [-42, 24, 28], 0.5, 0xa855f7, 0x7e22ce),
+    createGate("2. Орбітальна брама (Фортеця <-> Орбіта)", 9, [-18, 14, 44], 0.2, 0x38bdf8, 0x0284c7),
+    createGate("3. Планетарна брама (Поверхня планети #2)", 5.5, [-14, 29, -22], 0.0, 0x10b981, 0x059669)
+  ];
 
   return {
     station,
-    gate,
+    gates,
     update(shipPos) {
       hab.rotation.z += 0.008;
-      innerEnergy.rotation.z -= 0.02;
+      for (const g of gates) g.userData.innerEnergy.rotation.z -= 0.025;
       if (shipPos) {
         for (const t of turrets) t.lookAt(shipPos);
       }
     }
   };
 }
+
