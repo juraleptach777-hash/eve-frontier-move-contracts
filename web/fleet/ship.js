@@ -57,14 +57,17 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits) {
       }
 
       // Лазер (на Пробіл або після кліку в Sui)
-      if (keys.fire || autoLaserTimer > 0) {
+     if (keys.fire || autoLaserTimer > 0) {
         if (autoLaserTimer > 0) autoLaserTimer--;
         const targetRock = resources.getNearest(ship.position);
         laserGeo.setFromPoints(new Array(ship.position.clone(), targetRock.position.clone()));
         laserMat.opacity = 0.95;
+        const st = document.getElementById("status");
+        if (st) st.textContent = "⛏️ " + targetRock.userData.planetName + " | Ресурс: " + targetRock.userData.resourceName;
       } else {
         laserMat.opacity = 0;
-      }
+     }
+    
 
       suits.update();
 

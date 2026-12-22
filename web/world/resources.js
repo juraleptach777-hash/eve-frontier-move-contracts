@@ -1,23 +1,32 @@
-export function initResources({ THREE, scene }) {
+export function initResources({ THREE, scene }, planets) {
   const asteroids = new Array();
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0x06b6d4,
-    emissive: 0x0e7490,
-    emissiveIntensity: 0.55,
-    flatShading: true
-  });
 
-  for (let i = 0; i < 18; i++) {
-    const size = 0.9 + Math.random() * 1.4;
-    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), mat);
-    rock.position.set(
-      (Math.random() - 0.5) * 70,
-      (Math.random() - 0.5) * 24 + 8,
-      20 + Math.random() * 45
-    );
-    rock.userData.rotSpeed = 0.005 + Math.random() * 0.015;
-    scene.add(rock);
-    asteroids.push(rock);
+  for (const p of planets.list) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: p.userData.resourceColor,
+      emissive: p.userData.resourceColor,
+      emissiveIntensity: 0.45,
+      flatShading: true
+    });
+
+    for (let i = 0; i < 4; i++) {
+      const size = 0.9 + Math.random() * 1.1;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), mat);
+      const angle = (i / 4) * Math.PI * 2;
+      const dist = 42 + Math.random() * 14;
+      rock.position.set(
+        p.position.x + Math.cos(angle) * dist,
+        p.position.y + (Math.random() - 0.5) * 14,
+        p.position.z + Math.sin(angle) * dist
+      );
+      rock.userData = {
+        rotSpeed: 0.008 + Math.random() * 0.012,
+        planetName: p.userData.name,
+        resourceName: p.userData.resourceName
+      };
+      scene.add(rock);
+      asteroids.push(rock);
+    }
   }
 
   return {
