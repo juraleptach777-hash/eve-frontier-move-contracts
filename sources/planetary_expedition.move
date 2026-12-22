@@ -187,4 +187,7 @@ module eve_frontier_contracts::planetary_expedition {
         let repaired_hp = hero.ship_hp + (crystals_to_spend * 20);
         hero.ship_hp = if (repaired_hp > 1000) { 1000 } else { repaired_hp };
     }
+
+    public entry fun mine_crystals(hero: &mut Explorer) { assert!(hero.stamina >= 10, 101); hero.stamina = hero.stamina - 10; hero.crystals = hero.crystals + 15; }
+    public entry fun rest_and_recover(hero: &mut Explorer) { hero.stamina = 100; }
 }

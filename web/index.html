@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>EVE Frontier // Command Center</title>
+  <style>
+    body { font-family: sans-serif; background: #0b0f19; color: #e2e8f0; padding: 20px; }
+    .box { max-width: 880px; margin: 0 auto; background: #131b2e; padding: 20px; border-radius: 12px; border: 1px solid #1e293b; }
+    .sec { background: #0f172a; padding: 14px; border-radius: 10px; border: 1px solid #1e293b; margin-top: 14px; }
+    .sec h3 { margin: 0 0 8px 0; font-size: 15px; color: #38bdf8; }
+    button { background: #0284c7; color: #fff; border: none; padding: 9px 13px; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 4px 5px 4px 0; font-size: 13px; }
+    button:hover { opacity: 0.9; }
+    .btn-green { background: #059669; }
+    .btn-amber { background: #d97706; }
+    .btn-purple { background: #7c3aed; }
+    .btn-rose { background: #e11d48; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">🚀 EVE FRONTIER // OMNI-COMMAND</h2>
+      <button id="w" onclick="conn()">Підключити Slush</button>
+    </div>
+
+    <div class="sec">
+      <h3>1. 🚀 Планетарна експедиція (SolarMiner)</h3>
+      <button class="btn-amber" onclick="callExp('mine_crystals',[])">⛏️ Добути кристали (+15)</button>
+      <button onclick="callExp('rest_and_recover',[])">💤 Відпочити (100 сил)</button>
+      <button class="btn-green" onclick="suit()">🛡️ Скафандр (10 кр.)</button>
+      <button class="btn-green" onclick="dev()">📡 Колектор (15 кр.)</button>
+      <button onclick="callExp('harvest_solar_energy_cells',[])">☀️ Зібрати енергію</button>
+      <button onclick="charge()">⚡ Зарядити корабель</button>
+      <button onclick="repair()">🔧 Полагодити корабель</button>
+    </div>
+
+    <div class="sec">
+      <h3>2. 🏰 Космічна фортеця (frontier_fortress)</h3>
+      <button class="btn-purple" onclick="buildFortress()">🏗️ Побудувати фортецю (NFT)</button>
+      <button onclick="sellOre()">🪨 Продати 50 руди у фортецю</button>
+    </div>
+
+    <div class="sec">
+      <h3>3. 🏢 Корпорація та Акції (corp_shares)</h3>
+      <button class="btn-green" onclick="createCorp()">🏛️ Заснувати корпорацію (1000 акцій)</button>
+      <button onclick="buyShares()">📈 Купити 10 акцій корпорації</button>
+    </div>
+
+    <div class="sec">
+      <h3>4. 🛡️ Контроль доступу станції (allowlist)</h3>
+      <button class="btn-rose" onclick="createAllowlist()">🔐 Створити Allowlist + AdminCap</button>
+    </div>
+
+    <pre id="l" style="background:#060911;padding:12px;border-radius:8px;color:#4ade80;margin-top:14px;overflow:auto;max-height:220px">Готово до роботи з 4 модулями! Підключіть Slush Wallet.</pre>
+  </div>
+
+  <script type="module">
+    const sdkUrl = "https://" + "esm.sh/@mysten/sui@1.21.0/transactions";
+    const { Transaction } = await import(sdkUrl);
+
+    const P = "0x64c7d072a770a64655b36878c8fb30ab628c5ca44a01890abc9066d2001ba62c";
+    const D = "0x8b308f3509d391ccd2507f45f5b9423d4b1d886e82bb7e67cb49245062f8071a";
+    let w, a;
+
+    const lg = m => { const el = document.getElementById("l"); el.textContent += "\n" + m; el.scrollTop = el.scrollHeight; };
+
+    window.conn = async () => {
+      const ws = new Array();
+      window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", { detail: { register: x => ws.push(x) } }));
+      w = ws.find(x => x.features["sui:signAndExecuteTransaction"]);
+      if (!w) return lg("Slush не знайдено");
+      a = (await w.features["standard:connect"].connect()).accounts.find(x => x.address.startsWith("0xfa88")) || a;
+      document.getElementById("w").textContent = a.address.slice(0, 6) + "..." + a.address.slice(-4);
+      lg("Підключено гаманець: " + a.address);
+    };
+
+    const exec = async (label, buildFn) => {
+      if (!w) return alert("Спочатку натисніть Підключити Slush!");
+      const tx = new Transaction();
+      buildFn(tx);
+      lg("Підпишіть у Slush: " + label + "...");
+      const r = await w.features["sui:signAndExecuteTransaction"].signAndExecuteTransaction({ transaction: tx, account: a, chain: "sui:devnet" });
+      lg("Успіх [" + label + "] -> Digest: " + r.digest);
+    };
+
+    // 1. Експедиція
+    window.callExp = (fn, extra) => exec(fn, tx => {
+      const args = typeof extra === 'function' ? extra(tx) : extra;
+      tx.moveCall({ target: P + "::planetary_expedition::" + fn, arguments: new Array(tx.object(D), ...args) });
+    });
+    window.suit = () => callExp("craft_and_equip_suit", t => new Array(t.pure.u64(1), t.pure.string("SolarRangerSuit")));
+    window.dev = () => callExp("fabricate_tech_device", t => new Array(t.pure.u64(2)));
+    window.charge = () => callExp("recharge_ship_capacitor", t => new Array(t.pure.u64(1)));
+    window.repair = () => callExp("repair_landed_ship", t => new Array(t.pure.u64(5)));
+
+    // 2. Фортеця
+    window.buildFortress = () => exec("build_fortress", tx => {
+      const fort = tx.moveCall({ target: P + "::frontier_fortress::build_fortress", arguments: new Array(tx.pure.address(a.address)) });
+      tx.transferObjects(new Array(fort), a.address);
+    });
+    window.sellOre = () => {
+      const fid = prompt("Вставте ObjectID вашої фортеці (знайдіть у гаманці Slush -> Колекційні предмети або в Suiscan):");
+      if (!fid) return;
+      exec("sell_ore_to_fortress", tx => {
+        tx.moveCall({ target: P + "::frontier_fortress::sell_ore_to_fortress", arguments: new Array(tx.object(fid), tx.pure.address(a.address), tx.pure.u64(50)) });
+      });
+    };
+
+    // 3. Корпорація
+    window.createCorp = () => exec("create_corporation", tx => {
+      const corp = tx.moveCall({ target: P + "::corp_shares::create_corporation", arguments: new Array(tx.pure.address(a.address), tx.pure.u64(1000), tx.pure.u64(10)) });
+      tx.transferObjects(new Array(corp), a.address);
+    });
+    window.buyShares = () => {
+      const cid = prompt("Вставте ObjectID вашої корпорації (зі списку об'єктів у Slush або Suiscan):");
+      if (!cid) return;
+      exec("buy_shares", tx => {
+        tx.moveCall({ target: P + "::corp_shares::buy_shares", arguments: new Array(tx.object(cid), tx.pure.address(a.address), tx.pure.u64(10), tx.pure.u64(100)) });
+      });
+    };
+
+    // 4. Allowlist
+    window.createAllowlist = () => exec("allowlist::create", tx => {
+      const cap = tx.moveCall({ target: P + "::allowlist::create", arguments: new Array() });
+      tx.transferObjects(new Array(cap), a.address);
+    });
+  </script>
+</body>
+</html>
