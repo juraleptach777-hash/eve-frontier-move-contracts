@@ -77,9 +77,7 @@ export function initSurface({ THREE, camera }, keys, mouseMining) {
       } else { beamMat.opacity = 0; mineTick = 0; }
 
       if (explorer.position.distanceTo(gate.position) < 4.5 && onExit) onExit();
-      const camPos = new THREE.Vector3(0, 3.6, -7.5).applyMatrix4(explorer.matrixWorld);
-      camera.position.lerp(camPos, 0.1);
-      camera.lookAt(explorer.position.x, explorer.position.y + 1.5, explorer.position.z);
+      const off = mouseMining ? mouseMining.getCameraOffset(7.5, 2.5, explorer.rotation.y) : new THREE.Vector3(0, 3.6, -7.5); camera.position.lerp(explorer.position.clone().add(off), 0.12); camera.lookAt(explorer.position.x, explorer.position.y + 1.5, explorer.position.z);
     }
   };
 }

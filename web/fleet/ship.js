@@ -73,9 +73,7 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
       }
 
       suits.update();
-      const camOffset = new THREE.Vector3(0, 4.2, -13).applyMatrix4(ship.matrixWorld);
-      camera.position.lerp(camOffset, 0.08);
-      camera.lookAt(ship.position);
+      const off = mouseMining ? mouseMining.getCameraOffset(13, 3.8, ship.rotation.y) : new THREE.Vector3(0, 4.2, -13); camera.position.lerp(ship.position.clone().add(off), 0.12); camera.lookAt(ship.position);
     }
   };
 }
