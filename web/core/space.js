@@ -34,12 +34,12 @@ export async function initSpace() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  const startLoop = (onTick) => {
+ const startLoop = (onTick) => {
     function animate() {
       requestAnimationFrame(animate);
       sun.rotation.y += 0.001;
-      onTick();
-      renderer.render(scene, camera);
+      const onSurface = onTick();
+      if (!onSurface) renderer.render(scene, camera);
     }
     animate();
   };

@@ -43,7 +43,8 @@ export function initStations({ THREE, scene }) {
     const portalField = new THREE.Mesh(
       new THREE.CircleGeometry(radius * 0.84, 32),
       new THREE.MeshBasicMaterial({ color: portalColor, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
-    );
+   
+ );
     gate.add(outerRing, innerEnergy, portalField);
     gate.position.set(...pos);
     gate.rotation.y = rotY;
@@ -55,6 +56,7 @@ export function initStations({ THREE, scene }) {
   const gates = [
     createGate("1. Системна брама (Міжзоряний сектор)", 14, [-42, 24, 28], 0.5, 0xa855f7, 0x7e22ce),
     createGate("2. Орбітальна брама (Фортеця <-> Орбіта)", 9, [-18, 14, 44], 0.2, 0x38bdf8, 0x0284c7),
+     createGate("Планетарна брама: Сонячна планета #2", 7, [-14, 29, -22], 0.0, 0x10b981, 0x059669),
     createGate("3. Планетарна брама (Поверхня планети #2)", 5.5, [-14, 29, -22], 0.0, 0x10b981, 0x059669)
   ];
 
