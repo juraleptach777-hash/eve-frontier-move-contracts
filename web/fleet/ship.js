@@ -1,4 +1,4 @@
-export function initShip({ THREE, scene, camera }, keys, resources, suits, stations, mouseMining) {
+export function initShip({ THREE, scene, camera }, keys, resources, suits, stations, mouseMining, drones) {
   const ship = new THREE.Group();
   const hull = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.6, roughness: 0.25, flatShading: true }));
   hull.rotation.x = Math.PI / 2;
@@ -17,7 +17,7 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
   const laserGeo = new THREE.BufferGeometry().setFromPoints(new Array(new THREE.Vector3(), new THREE.Vector3()));
   scene.add(new THREE.Line(laserGeo, laserMat));
 
-  let autoLaserTimer = 0, gateCooldown = 0, mineTick = 0;
+  let autoLaserTimer = 0, gateCooldown = 0, mineTick = 0, hitTick = 0;
 
   return {
     mesh: ship,
@@ -57,9 +57,13 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
 
       if (mode === 'weapon' && (firing || keys.fire)) {
         laserMat.color.setHex(0xef4444);
-        const aim = mouseMining ? mouseMining.getAimPoint(110) : new THREE.Vector3(0, 0, 80).applyMatrix4(ship.matrixWorld);
+        const targetDrone = (mouseMining && drones) ? mouseMining.getTarget(ship.position, drones.list.filter(d => d.visible), 95) : null;
+        const aim = targetDrone ? targetDrone.position.clone() : (mouseMining ? mouseMining.getAimPoint(110) : new THREE.Vector3(0, 0, 80).applyMatrix4(ship.matrixWorld));
         laserGeo.setFromPoints(new Array(ship.position.clone(), aim));
         laserMat.opacity = (Date.now() % 120 > 40) ? 1.0 : 0.25;
+        if (targetDrone && ++hitTick % 15 === 0) {
+          drones.damageDrone(targetDrone, (name) => mouseMining.addKill(name));
+        }
       } else {
         const rock = (mode === 'mining' && mouseMining) ? mouseMining.getTarget(ship.position, resources.list, 75) : null;
         if (rock || autoLaserTimer > 0) {
