@@ -1,4 +1,4 @@
-export function initShip({ THREE, scene, camera }, keys, resources, suits, stations, mouseMining, drones) {
+export function initShip({ THREE, scene, camera }, keys, resources, suits, stations, mouseMining, drones, alienRaces) {
   const ship = new THREE.Group();
   const hull = new THREE.Mesh(new THREE.ConeGeometry(0.85, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.6, roughness: 0.25, flatShading: true }));
   hull.rotation.x = Math.PI / 2;
@@ -23,7 +23,7 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
     mesh: ship,
     fireLaser() { autoLaserTimer = 140; },
     update() {
-      const speed = keys.boost ? 0.65 : 0.28;
+      const r = alienRaces ? alienRaces.getCurrent() : { speedMult: 1, mineMult: 1, dmgMult: 1 }; const speed = (keys.boost ? 0.65 : 0.28) * r.speedMult;
       if (keys.left) ship.rotation.y += 0.032;
       if (keys.right) ship.rotation.y -= 0.032;
       if (keys.forward) ship.translateZ(speed);
@@ -62,7 +62,7 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
         laserGeo.setFromPoints(new Array(ship.position.clone(), aim));
         laserMat.opacity = (Date.now() % 120 > 40) ? 1.0 : 0.25;
         if (targetDrone && ++hitTick % 15 === 0) {
-          drones.damageDrone(targetDrone, (name) => mouseMining.addKill(name));
+          for (let d = 0; d < (r.dmgMult || 1); d++) drones.damageDrone(targetDrone, (name) => mouseMining.addKill(name));
         }
       } else {
         const rock = (mode === 'mining' && mouseMining) ? mouseMining.getTarget(ship.position, resources.list, 75) : null;
@@ -72,7 +72,7 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
           const target = rock || resources.getNearest(ship.position);
           laserGeo.setFromPoints(new Array(ship.position.clone(), target.position.clone()));
           laserMat.opacity = 0.95;
-          if (++mineTick % 25 === 0 && mouseMining) mouseMining.addCargo(target.userData.resourceName, target.userData.planetName);
+          if (++mineTick % 25 === 0 && mouseMining) { for (let m = 0; m < (r.mineMult || 1); m++) mouseMining.addCargo(target.userData.resourceName, target.userData.planetName); }
         } else { laserMat.opacity = 0; mineTick = 0; }
       }
 
