@@ -15,6 +15,7 @@
   </div>
   <div class="hud-bottom">
     <div class="panel">
+      <button id="shipBtn" style="background:#0284c7" onclick="switchShip()">🛸 Перехоплювач (50т)</button>
       <button id="raceBtn" style="background:#9333ea" onclick="switchRace()">👽 Зоряний Ксеноморф</button>
       <button style="background:#059669" onclick="suit()">🛡️ Скафандр</button>
       <button style="background:#059669" onclick="dev()">📡 Колектор</button>
@@ -24,7 +25,7 @@
       <button style="background:#059669" onclick="createCorp()">🏢 Корпорація</button>
       <button style="background:#e11d48" onclick="createAllowlist()">🔐 Allowlist</button>
     </div>
-    <div class="panel" id="log">Модульний рушій готовий. Усі 8 рас завантажено!</div>
+    <div class="panel" id="log">Модульний рушій готовий. Усі 4 кораблі та 8 рас завантажено!</div>
   </div>
   <div id="space"></div>
 
@@ -56,11 +57,16 @@
 
     if (surface.applyRaceLook) surface.applyRaceLook(alienRaces.getCurrent());
 
+    window.switchShip = () => {
+      const c = shipCtrl.nextClass();
+      
+    };
+
     window.switchRace = () => {
       const r = alienRaces.nextRace((nr) => {
         if (surface.applyRaceLook) surface.applyRaceLook(nr);
       });
-      document.getElementById('raceBtn').textContent = r.name;
+      document.getElementById('raceBtn').textContent = r.name; if (shipCtrl.rebuildForRace) shipCtrl.rebuildForRace();
     };
 
     let isLanded = false, lastPlanet = null;
