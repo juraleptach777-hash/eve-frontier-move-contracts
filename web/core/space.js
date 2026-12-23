@@ -1,19 +1,30 @@
 export async function initSpace() {
   const THREE = await import("https://" + "esm.sh/three@0.160.0");
+  const { EffectComposer } = await import("https://" + "esm.sh/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js");
+  const { RenderPass } = await import("https://" + "esm.sh/three@0.160.0/examples/jsm/postprocessing/RenderPass.js");
+  const { UnrealBloomPass } = await import("https://" + "esm.sh/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js");
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x03020a);
-  scene.fog = new THREE.FogExp2(0x050312, 0.00022);
+  scene.background = new THREE.Color(0x020108);
+  scene.fog = new THREE.FogExp2(0x040210, 0.0002);
 
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 4500);
   camera.position.set(0, 18, 75);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
   document.getElementById("space").appendChild(renderer.domElement);
 
-  // М'яка текстура сяйва для туманностей і зірок
+  // Кінематографічний рендер із Bloom-сяйвом
+  const composer = new EffectComposer(renderer);
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.75, 0.4, 0.85);
+  composer.addPass(bloomPass);
+
   const makeGlowTex = (c1, c2) => {
     const c = document.createElement('canvas'); c.width = 128; c.height = 128;
     const ctx = c.getContext('2d');
@@ -23,7 +34,7 @@ export async function initSpace() {
     return new THREE.CanvasTexture(c);
   };
 
-  // 1. Багатобарвний зоряний космос (10 000 зірок)
+  // 1. Зірки (10 000)
   const sGeo = new THREE.BufferGeometry();
   const sCount = 10000;
   const sPos = new Float32Array(sCount * 3);
@@ -39,15 +50,15 @@ export async function initSpace() {
   }
   sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
   sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
-  scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ size: 1.4, vertexColors: true, transparent: true, opacity: 0.9 })));
+  scene.add(new THREE.Points(sGeo, new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, opacity: 0.9 })));
 
-  // 2. Спіральна Галактика (як на фото 1: яскраве рожево-біле ядро + бірюзові рукави)
+  // 2. Спіральна Галактика
   const galaxy = new THREE.Group();
   const gCount = 14000;
   const gGeo = new THREE.BufferGeometry();
   const gPos = new Float32Array(gCount * 3);
   const gCol = new Float32Array(gCount * 3);
-  const coreColor = new THREE.Color(0xffd6ff);
+  const coreColor = new THREE.Color(0xffffff);
   const armInner = new THREE.Color(0xc084fc);
   const armOuter = new THREE.Color(0x22d3ee);
 
@@ -69,65 +80,56 @@ export async function initSpace() {
   }
   gGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
   gGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
-  const galaxyPoints = new THREE.Points(gGeo, new THREE.PointsMaterial({
-    size: 2.2, map: makeGlowTex('rgba(255,255,255,1)', 'rgba(200,150,255,0.4)'),
+  galaxy.add(new THREE.Points(gGeo, new THREE.PointsMaterial({
+    size: 2.3, map: makeGlowTex('rgba(255,255,255,1)', 'rgba(200,150,255,0.4)'),
     vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
-  }));
-  galaxy.add(galaxyPoints);
+  })));
   galaxy.position.set(160, 140, -680);
   galaxy.rotation.set(0.65, 0.2, -0.35);
   scene.add(galaxy);
 
-  // 3. Об'ємні фіолетово-сині та рожеві туманності (як на фото 2 і 3)
-  const nebTexPurple = makeGlowTex('rgba(168,85,247,0.22)', 'rgba(88,28,135,0.06)');
-  const nebTexBlue = makeGlowTex('rgba(56,189,248,0.20)', 'rgba(30,58,138,0.06)');
-  const nebTexPink = makeGlowTex('rgba(236,72,153,0.18)', 'rgba(131,24,67,0.05)');
-  const nebTextures = [nebTexPurple, nebTexBlue, nebTexPink];
-
+  // 3. Туманності
+  const nebTextures = [
+    makeGlowTex('rgba(168,85,247,0.18)', 'rgba(88,28,135,0.04)'),
+    makeGlowTex('rgba(56,189,248,0.16)', 'rgba(30,58,138,0.04)'),
+    makeGlowTex('rgba(236,72,153,0.15)', 'rgba(131,24,67,0.04)')
+  ];
   for (let i = 0; i < 36; i++) {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: nebTextures[i % 3], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
     }));
     const scale = 380 + Math.random() * 480;
     sprite.scale.set(scale, scale, 1);
-    const sideX = i < 18 ? 0 : 1400; // Туманності в обох зоряних системах
+    const sideX = i < 18 ? 0 : 1400;
     sprite.position.set(sideX + (Math.random() - 0.5) * 1100, (Math.random() - 0.5) * 650, -350 - Math.random() * 650);
     scene.add(sprite);
   }
 
-  // 4. Освітлення та Дві Зірки (Золоте Сонце Альфа + Блакитний Гігант Бета)
-  scene.add(new THREE.AmbientLight(0x2e1065, 2.4));
-
-  const sun1Light = new THREE.PointLight(0xffd166, 75000, 1400);
-  sun1Light.position.set(-180, 50, -160);
-  scene.add(sun1Light);
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(26, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+  // 4. Світло та Дві Зірки
+  scene.add(new THREE.AmbientLight(0x2e1065, 2.2));
+  const sun1Light = new THREE.PointLight(0xffd166, 85000, 1400); sun1Light.position.set(-180, 50, -160); scene.add(sun1Light);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(26, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffe885 }));
   sun.add(new THREE.Mesh(new THREE.SphereGeometry(36, 32, 32), new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.28 })));
-  sun.position.set(-180, 50, -160);
-  scene.add(sun);
+  sun.position.set(-180, 50, -160); scene.add(sun);
 
-  const sun2Light = new THREE.PointLight(0x38bdf8, 85000, 1400);
-  sun2Light.position.set(1220, 60, -160);
-  scene.add(sun2Light);
-  const sun2 = new THREE.Mesh(new THREE.SphereGeometry(30, 32, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  const sun2Light = new THREE.PointLight(0x38bdf8, 95000, 1400); sun2Light.position.set(1220, 60, -160); scene.add(sun2Light);
+  const sun2 = new THREE.Mesh(new THREE.SphereGeometry(30, 32, 32), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
   sun2.add(new THREE.Mesh(new THREE.SphereGeometry(42, 32, 32), new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.3 })));
-  sun2.position.set(1220, 60, -160);
-  scene.add(sun2);
+  sun2.position.set(1220, 60, -160); scene.add(sun2);
 
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    composer.setSize(window.innerWidth, window.innerHeight);
   });
 
   const startLoop = (onTick) => {
     function animate() {
       requestAnimationFrame(animate);
-      sun.rotation.y += 0.001;
-      sun2.rotation.y -= 0.0012;
-      galaxy.rotation.y += 0.0004;
+      sun.rotation.y += 0.001; sun2.rotation.y -= 0.0012; galaxy.rotation.y += 0.0004;
       const onSurface = onTick();
-      if (!onSurface) renderer.render(scene, camera);
+      if (!onSurface) composer.render();
     }
     animate();
   };
