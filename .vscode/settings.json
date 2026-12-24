@@ -1,0 +1,11 @@
+{
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "files.exclude": {
+    "**/.safe_backup": true,
+    "**/build": true,
+    "**/_backup_templates": true
+  },
+  "problems.decorations.enabled": true,
+  "editor.formatOnSave": true
+}

@@ -1,32 +1,28 @@
 export function initPlanets({ THREE, scene }) {
   const planets = new Array();
 
-  // Генератор живих процедурних текстур для кожного типу планети
   const makePlanetTexture = (style) => {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 256;
     const ctx = c.getContext('2d');
 
     if (style === 'earth') {
-      ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, 512, 256); // Океан
+      ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, 512, 256);
       for (let i = 0; i < 38; i++) {
-        ctx.fillStyle = i % 3 === 0 ? '#eab308' : '#15803d'; // Материки та пустелі
+        ctx.fillStyle = i % 3 === 0 ? '#eab308' : '#15803d';
         ctx.beginPath();
         ctx.ellipse(Math.random() * 512, 30 + Math.random() * 196, 18 + Math.random() * 45, 10 + Math.random() * 25, Math.random() * 3, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = 'rgba(255,255,255,0.35)'; // Хмари та полюси
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.fillRect(0, 0, 512, 18); ctx.fillRect(0, 238, 512, 18);
-      for (let i = 0; i < 25; i++) {
-        ctx.beginPath(); ctx.ellipse(Math.random() * 512, Math.random() * 256, 35, 5, 0, 0, Math.PI * 2); ctx.fill();
-      }
     } else if (style === 'gas') {
       const bands = ['#78350f', '#d97706', '#fde68a', '#b45309', '#fef3c7', '#92400e', '#f59e0b'];
       for (let y = 0; y < 256; y += 8) {
         ctx.fillStyle = bands[(y / 8) % bands.length];
         ctx.fillRect(0, y, 512, 9);
       }
-      ctx.fillStyle = 'rgba(220, 38, 38, 0.55)'; // Велика штормова пляма
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.55)';
       ctx.beginPath(); ctx.ellipse(320, 155, 34, 18, 0, 0, Math.PI * 2); ctx.fill();
     } else if (style === 'solar') {
       ctx.fillStyle = '#7c2d12'; ctx.fillRect(0, 0, 512, 256);
@@ -47,7 +43,7 @@ export function initPlanets({ THREE, scene }) {
         ctx.fill();
       }
     } else {
-      ctx.fillStyle = '#365314'; ctx.fillRect(0, 0, 512, 256); // Кислотна
+      ctx.fillStyle = '#365314'; ctx.fillRect(0, 0, 512, 256);
       for (let i = 0; i < 40; i++) {
         ctx.fillStyle = i % 2 === 0 ? '#84cc16' : '#bef264';
         ctx.beginPath();
@@ -68,59 +64,130 @@ export function initPlanets({ THREE, scene }) {
     acid: makePlanetTexture('acid')
   };
 
-  const addPlanet = (name, planetClass, suitReq, resourceName, resourceColor, radius, texKey, atmoColor, pos, hasRing = false, ringColor = 0xfde68a) => {
+  const sharedGeo = new THREE.SphereGeometry(1, 32, 24);
+  const sharedRingGeo = new THREE.RingGeometry(1.32, 2.15, 48);
+
+  const addPlanet = (name, planetClass, suitReq, resourceName, resourceColor, radius, texKey, atmoColor, pos, hasRing = false, ringColor = 0xfde68a, systemId = 1) => {
     const group = new THREE.Group();
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(radius, 48, 32),
+      sharedGeo,
       new THREE.MeshStandardMaterial({ map: textures[texKey], bumpMap: textures[texKey], bumpScale: 0.85, roughness: 0.65, metalness: 0.12 })
     );
+    mesh.scale.setScalar(radius);
     group.add(mesh);
 
-    // Атмосферний ореол навколо планети
     const atmo = new THREE.Mesh(
-      new THREE.SphereGeometry(radius * 1.045, 32, 24),
+      sharedGeo,
       new THREE.MeshBasicMaterial({ color: atmoColor, transparent: true, opacity: 0.16, side: THREE.BackSide })
     );
+    atmo.scale.setScalar(radius * 1.045);
     group.add(atmo);
 
     if (hasRing) {
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(radius * 1.32, radius * 2.15, 72),
+        sharedRingGeo,
         new THREE.MeshStandardMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.55, roughness: 0.6 })
       );
+      ring.scale.setScalar(radius);
       ring.rotation.set(Math.PI / 2.25, -0.18, 0);
       group.add(ring);
     }
 
     group.position.set(...pos);
-    group.userData = { name, planetClass, suitReq, resourceName, resourceColor, mesh };
+    group.userData = { name, planetClass, suitReq, resourceName, resourceColor, mesh, systemId, radius };
     scene.add(group);
     planets.push(group);
     return group;
   };
 
-  // --- СИСТЕМА 1: АЛЬФА (7 деталізованих планет) ---
-  addPlanet("Альфа-1 (Терра-Прайм)", "EARTH_BIOSPHERE (0)", "Цивільний / Вакуумний", "Кисень, Вода, Біо-ресурси", 0x10b981, 18, 'earth', 0x38bdf8, [75, 10, 15]);
-  addPlanet("Альфа-2 (Сонячна #2)", "SOLAR_ENERGY (2)", "SUIT_SOLAR_COOLING (3)", "Сонячні енергокомірки", 0xf59e0b, 38, 'solar', 0xf97316, [-15, -12, -25], true, 0xfde68a);
-  addPlanet("Альфа-3 (Кріо-Світ)", "ICE_RICH (1)", "SUIT_CRYO_THERMAL (2)", "Кріо-кристали та Лід", 0x38bdf8, 22, 'ice', 0x7dd3fc, [115, 35, -150], true, 0xbae6fd);
-  addPlanet("Альфа-4 (Кислотний Світ)", "ACID_RICH (3)", "SUIT_ACID_HAZMAT (4)", "Кислотні ізотопи", 0xa3e635, 16, 'acid', 0xa3e635, [130, -18, -75]);
-  addPlanet("Альфа-5 (Меркурій-Солар)", "SOLAR_ENERGY (2)", "SUIT_SOLAR_COOLING (3)", "Концентрат плазми", 0xfb923c, 11, 'solar', 0xfb923c, [-95, 18, -90]);
-  addPlanet("Альфа-6 (Газовий Гігант)", "SOLAR_ENERGY (2)", "SUIT_SOLAR_COOLING (3)", "Паливо Гелій-3", 0xfbbf24, 32, 'gas', 0xfde68a, [-125, -38, -220], true, 0xfef08a);
-  addPlanet("Альфа-7 (Крижаний Рубіж)", "ICE_RICH (1)", "SUIT_CRYO_THERMAL (2)", "Глибокий кріо-кристал", 0x7dd3fc, 24, 'ice', 0x38bdf8, [-210, 25, -115]);
+  let s = 777;
+  const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const randInt = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
 
-  // --- СИСТЕМА 2: БЕТА (7 деталізованих планет, зсув X + 1400) ---
-  addPlanet("Бета-1 (Нова Земля)", "EARTH_BIOSPHERE (0)", "Цивільний / Вакуумний", "Органіка та Кисень", 0x34d399, 20, 'earth', 0x38bdf8, [1480, 16, 20]);
-  addPlanet("Бета-2 (Геліос-II)", "SOLAR_ENERGY (2)", "SUIT_SOLAR_COOLING (3)", "Сонячні батареї", 0xfbbf24, 34, 'gas', 0xf59e0b, [1390, -10, -20], true, 0xfde047);
-  addPlanet("Бета-3 (Гляціс)", "ICE_RICH (1)", "SUIT_CRYO_THERMAL (2)", "Чистий кріо-кристал", 0x38bdf8, 25, 'ice', 0x7dd3fc, [1510, 38, -175], true, 0x7dd3fc);
-  addPlanet("Бета-4 (Сульфур)", "ACID_RICH (3)", "SUIT_ACID_HAZMAT (4)", "Кислотний каталізатор", 0xa3e635, 17, 'acid', 0x84cc16, [1535, -20, -70]);
-  addPlanet("Бета-5 (Спалах)", "SOLAR_ENERGY (2)", "SUIT_SOLAR_COOLING (3)", "Термо-кристали", 0xf97316, 13, 'solar', 0xf97316, [1310, 14, -85]);
-  addPlanet("Бета-6 (Корозія)", "ACID_RICH (3)", "SUIT_ACID_HAZMAT (4)", "Важкі ізотопи", 0x84cc16, 28, 'acid', 0xa3e635, [1280, -35, -210]);
-  addPlanet("Бета-7 (Абсолютний Нуль)", "ICE_RICH (1)", "SUIT_CRYO_THERMAL (2)", "Квантовий лід", 0x22d3ee, 22, 'ice', 0x38bdf8, [1180, 25, -105]);
+  const RACES = ["Ксено", "Голем", "Псіонік", "Симбіонт", "Іфріт", "Архонт", "Вольт", "Спектр"];
+  const PREFIXES = ["Рудна", "Пром-Сіть", "Альфа", "Бета", "Гамма", "Дельта", "Омега", "Сіріус", "Вега", "Альтаїр", "Рігель", "Антарес", "Кронос", "Елізіум", "Тау", "Зета", "Епсилон", "Нексус", "Геліос", "Титаніс"];
+  const TEMPLATES = [
+    { cls: "EARTH_BIOSPHERE (0)", suit: "Без скафандра / Базовий", res: "Кисень, Вода, Їжа (Біосфера)", rCol: 0x10b981, tex: "earth", atmo: 0x38bdf8 },
+    { cls: "SOLAR_ENERGY (2)", suit: "SUIT_SOLAR_COOLING (3)", res: "Сонячна плазма, Титан", rCol: 0xf59e0b, tex: "solar", atmo: 0xf97316 },
+    { cls: "ICE_RICH (1)", suit: "SUIT_CRYO_THERMAL (2)", res: "Кріо-кристали, Дейтерій", rCol: 0x38bdf8, tex: "ice", atmo: 0x7dd3fc },
+    { cls: "ACID_RICH (3)", suit: "SUIT_ACID_HAZMAT (4)", res: "Рідкісна руда, Ізотопи", rCol: 0xa3e635, tex: "acid", atmo: 0xa3e635 },
+    { cls: "GAS_GIANT (2)", suit: "SUIT_SOLAR_COOLING (3)", res: "Гелій-3, Паливний газ", rCol: 0xfbbf24, tex: "gas", atmo: 0xfde68a }
+  ];
+
+  const systems = [];
+
+  for (let sysId = 1; sysId <= 100; sysId++) {
+    const planetCount = randInt(10, 20);
+    const raceName = RACES[(sysId - 1) % RACES.length];
+    const baseName = sysId === 1 ? "Рудна" : sysId === 2 ? "Пром-Сіть" : `${PREFIXES[(sysId - 1) % PREFIXES.length]}-${sysId}`;
+
+    let cx = 0, cz = 0;
+    if (sysId === 2) { cx = 120000; cz = 0; }
+    else if (sysId > 2) {
+      const angle = sysId * 0.65;
+      const dist = 120000 * Math.sqrt(sysId - 1);
+      cx = Math.round(Math.cos(angle) * dist);
+      cz = Math.round(Math.sin(angle) * dist);
+    }
+
+    const sysPlanets = [];
+    for (let p = 1; p <= planetCount; p++) {
+      const tpl = p === 1 ? TEMPLATES[0] : TEMPLATES[randInt(0, TEMPLATES.length - 1)];
+      const radius = tpl.tex === "gas" ? randInt(28, 38) : randInt(13, 25);
+      const hasRing = (tpl.tex === "gas" || tpl.tex === "ice") && rand() > 0.55;
+
+      const orbitR = 2000 + p * 3500;
+      const angle = (p * 1.15) + rand() * 0.4;
+      const px = Math.round(cx + Math.cos(angle) * orbitR);
+      const py = randInt(-28, 28);
+      const pz = Math.round(cz + Math.sin(angle) * orbitR);
+
+      const pName = `${baseName}-${p}`;
+      addPlanet(pName, tpl.cls, tpl.suit, tpl.res, tpl.rCol, radius, tpl.tex, tpl.atmo, [px, py, pz], hasRing, 0xfde68a, sysId);
+
+      sysPlanets.push({
+        index: p,
+        name: pName,
+        planetClass: tpl.cls,
+        suitReq: tpl.suit,
+        resourceName: tpl.res,
+        position: { x: px, y: py, z: pz }
+      });
+    }
+
+    systems.push({
+      id: sysId,
+      name: baseName,
+      raceName,
+      dangerLevel: sysId <= 10 ? 1 : sysId <= 40 ? 2 : sysId <= 75 ? 3 : 4,
+      gateFee: sysId <= 10 ? 50 : sysId <= 40 ? 150 : sysId <= 75 ? 400 : 1000,
+      coords: { x: cx, y: 0, z: cz },
+      planetCount,
+      planets: sysPlanets
+    });
+  }
+
+  window.GALAXY_DATA = {
+    totalSystems: systems.length,
+    totalPlanets: planets.length,
+    systems,
+    getSystem: (id) => systems[id - 1] || systems[0]
+  };
 
   return {
     list: planets,
-    update() {
-      for (const p of planets) p.userData.mesh.rotation.y += 0.001;
+    systems,
+    update(cameraPos) {
+      for (const p of planets) {
+        if (cameraPos) {
+          const dx = p.position.x - cameraPos.x;
+          const dz = p.position.z - cameraPos.z;
+          const near = (dx * dx + dz * dz) < 6400000000;
+          p.visible = near;
+          if (!near) continue;
+        }
+        p.userData.mesh.rotation.y += 0.001;
+      }
     }
   };
 }

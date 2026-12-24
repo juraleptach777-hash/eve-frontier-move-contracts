@@ -18,7 +18,26 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   const gate = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.4, 8, 28), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9 }));
   const portal = new THREE.Mesh(new THREE.CircleGeometry(3.8, 28), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
-  gate.add(ring, portal); gate.position.set(0, 4.2, -14); scene.add(gate);
+  gate.add(ring, portal); gate.position.set(0, 4.2, -18);
+  // Припаркований корабель гравця на поверхні планети (для зльоту в космос)
+  const landedShip = new THREE.Group();
+  const hull = new THREE.Mesh(
+    new THREE.ConeGeometry(2.6, 7.5, 8),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.25 })
+  );
+  hull.rotation.x = Math.PI / 2;
+  const wing = new THREE.Mesh(
+    new THREE.BoxGeometry(8.5, 0.35, 2.4),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9 })
+  );
+  const thrusterGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.9, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  thrusterGlow.position.z = -3.8;
+  landedShip.add(hull, wing, thrusterGlow);
+  landedShip.position.set(8, 2.2, 6);
+  scene.add(landedShip); gate.scale.setScalar(1.3); scene.add(gate);
 
   const crystals = new Array();
   const crysMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6, flatShading: true });

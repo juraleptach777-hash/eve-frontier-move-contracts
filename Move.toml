@@ -3,8 +3,6 @@ name = "eve_frontier_contracts"
 edition = "2024"
 
 [dependencies]
-core = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/core", rev = "main" }
-character = { git = "https://github.com/evefrontier/world-contracts.git", subdir = "contracts/character", rev = "main" }
 
 [environments]
 devnet = "1125f2ed"

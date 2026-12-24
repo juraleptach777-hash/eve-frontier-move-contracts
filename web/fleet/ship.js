@@ -130,6 +130,22 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
 
   let autoLaserTimer = 0, gateCooldown = 0, mineTick = 0, hitTick = 0;
 
+  window.TARGET_PLANET = null;
+  window.pointShipToTarget = () => {
+    if (!window.TARGET_PLANET) return;
+    const p = window.TARGET_PLANET.position;
+    ship.lookAt(p.x, p.y, p.z);
+  };
+  window.getTargetTelemetry = () => {
+    if (!window.TARGET_PLANET) return null;
+    const p = window.TARGET_PLANET.position;
+    const dx = p.x - ship.position.x;
+    const dy = p.y - ship.position.y;
+    const dz = p.z - ship.position.z;
+    const dist = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz));
+    return { name: window.TARGET_PLANET.name, dist, planet: window.TARGET_PLANET };
+  };
+  window.onSystemJump = (sys, planet) => { if (planet) window.TARGET_PLANET = planet; if (planet) { ship.position.set(planet.position.x + 85, planet.position.y + 15, planet.position.z + 85); } else { ship.position.set(sys.coords.x, 30, sys.coords.z); } suits.activateShield(); };
   return {
     mesh: ship,
     rebuildForRace() { buildShipMesh(shipClasses[classIdx]); },
@@ -172,14 +188,22 @@ export function initShip({ THREE, scene, camera }, keys, resources, suits, stati
           const gate = stations.gates[i];
           if (ship.position.distanceTo(gate.position) < (gate.userData.radius || 9) + 2.5) {
             gateCooldown = 150;
-            const nextGate = stations.gates[(i + 1) % stations.gates.length];
-            ship.position.copy(nextGate.position);
-            ship.rotation.y = nextGate.rotation.y;
-            ship.translateZ((nextGate.userData.radius || 9) + 9);
-            suits.activateShield();
-            const logEl = document.getElementById("log");
-            if (logEl) { logEl.textContent += "\n🌀 Гіперстрибок! Вихід: " + nextGate.userData.name; logEl.scrollTop = logEl.scrollHeight; }
-            break;
+            const target = gate.userData.targetPos;
+        if (gate.userData.gateType === "SMALL_SURFACE_GATE" && window.enterPlanetSurface) {
+          window.enterPlanetSurface(gate.userData.planetName, gate.userData.planetColor);
+          break;
+        }
+        if (target) {
+          ship.position.set(target[0], target[1], target[2]);
+        } else {
+          const nextGate = stations.gates[(i + 1) % stations.gates.length];
+          ship.position.copy(nextGate.position);
+        }
+        ship.translateZ((gate.userData.radius || 9) + 12);
+        suits.activateShield();
+        const logEl = document.getElementById("log");
+        if (logEl) { logEl.textContent += "\n[БРАМА] " + gate.userData.name; logEl.scrollTop = logEl.scrollHeight; }
+        break;
           }
         }
       }

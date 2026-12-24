@@ -1,0 +1,1 @@
+module eve_frontier_contracts::craft_config { public fun get_ship_recipe(ship_class: u8): (u64, u64) { if (ship_class == 1) { (50, 10) } else if (ship_class == 2) { (200, 50) } else if (ship_class == 3) { (800, 200) } else { (3000, 1000) } } public fun get_suit_recipe(tier: u8): (u64, u64) { if (tier == 1) { (20, 5) } else if (tier == 2) { (80, 25) } else { (250, 100) } } }

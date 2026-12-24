@@ -1,4 +1,5 @@
 module eve_frontier_contracts::planetary_expedition {
+    use eve_frontier_contracts::ship::{Self, Ship};
     use std::string::{Self, String};
 
     // Типи планет у зоряній системі:
@@ -190,4 +191,6 @@ module eve_frontier_contracts::planetary_expedition {
 
     public entry fun mine_crystals(hero: &mut Explorer) { assert!(hero.stamina >= 10, 101); hero.stamina = hero.stamina - 10; hero.crystals = hero.crystals + 15; }
     public entry fun rest_and_recover(hero: &mut Explorer) { hero.stamina = 100; }
+
+    public fun load_crystals_to_ship(hero: &mut Explorer, player_ship: &mut Ship, amount: u64) { assert!(hero.current_location == LOCATION_PLANETARY_BASE || hero.current_location == LOCATION_ORBITAL_STATION, 120); assert!(amount > 0 && hero.crystals >= amount, 121); hero.crystals = hero.crystals - amount; ship::add_ore(player_ship, amount); }
 }
