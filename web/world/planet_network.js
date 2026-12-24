@@ -8,7 +8,7 @@ export function initPlanetNetwork({ THREE, scene, explorer }) {
   ];
 
   const gates = [];
-  const spawnNodeOres = () => { const cols = [0xf472b6, 0x38bdf8, 0xf59e0b, 0xa3e635, 0xc084fc]; NODES.forEach((n, idx) => { for (let k = 0; k < 7; k++) { const ang = (k / 7) * Math.PI * 2; const rad = 18 + (k % 3) * 14; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.6, 0), new THREE.MeshStandardMaterial({ color: cols[idx % cols.length], emissive: cols[idx % cols.length], emissiveIntensity: 0.35 })); m.position.set(n.x + Math.cos(ang) * rad, 1.5, n.z + Math.sin(ang) * rad); scene.add(m); } }); }; spawnNodeOres();
+  const mkLabel = (txt, hex) => { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const cx = cv.getContext("2d"); cx.fillStyle = "rgba(5,12,24,0.78)"; cx.fillRect(8, 12, 240, 40); cx.strokeStyle = hex; cx.lineWidth = 3; cx.strokeRect(8, 12, 240, 40); cx.fillStyle = "#ffffff"; cx.font = "bold 20px sans-serif"; cx.textAlign = "center"; cx.fillText(txt, 128, 39); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); sp.scale.set(7.5, 1.9, 1); return sp; }; const oreNodes = []; const spawnNodeOres = () => { const pType = (window._curPlanetName || document.body.innerText.match(/ОРБІТА:\s*([^\n(]+)/)?.[1] || "Рудна").toLowerCase(); const sets = pType.includes("вод") || pType.includes("криг") ? [{ c: 0x38bdf8, h: "#38bdf8", n: "Кріо-лід" }, { c: 0x0ea5e9, h: "#0ea5e9", n: "Чиста Вода" }] : pType.includes("біо") || pType.includes("елізіум") ? [{ c: 0x22c55e, h: "#22c55e", n: "Біомаса" }, { c: 0xa3e635, h: "#a3e635", n: "Органіка (Їжа)" }] : pType.includes("газ") || pType.includes("плазм") ? [{ c: 0xc084fc, h: "#c084fc", n: "Гелій-3" }, { c: 0xe879f9, h: "#e879f9", n: "Плазма-ізотоп" }] : [{ c: 0xf97316, h: "#f97316", n: "Залізна руда" }, { c: 0xf59e0b, h: "#f59e0b", n: "Титанова руда" }]; NODES.forEach((n, idx) => { for (let k = 0; k < 8; k++) { const ang = (k / 8) * Math.PI * 2, rad = 18 + (k % 3) * 15, item = sets[(idx + k) % sets.length]; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.7, 0), new THREE.MeshStandardMaterial({ color: item.c, emissive: item.c, emissiveIntensity: 0.4 })); m.position.set(n.x + Math.cos(ang) * rad, 1.5, n.z + Math.sin(ang) * rad); m.userData.resType = item.n; const lb = mkLabel(item.n, item.h); lb.position.set(m.position.x, 4.1, m.position.z); scene.add(m, lb); oreNodes.push(m); } }); }; spawnNodeOres();
   for (const n of NODES) {
     const g = new THREE.Group();
     const ring = new THREE.Mesh(
@@ -86,7 +86,7 @@ export function initPlanetNetwork({ THREE, scene, explorer }) {
         }
       }
 
-      const px = 85 + (explorer.position.x / 1200) * 78;
+      const nearOre = oreNodes.find(o => o.visible && explorer.position.distanceTo(o.position) < 9); window._nearOreName = nearOre ? nearOre.userData.resType : null; if (nearOre) hint.textContent = "[E] Видобути: " + nearOre.userData.resType; const px = 85 + (explorer.position.x / 1200) * 78;
       const pz = 85 + (explorer.position.z / 1200) * 78;
       const pulse = 3.5 + Math.sin(Date.now() * 0.008) * 1.2;
       ctx.fillStyle = "#22c55e";

@@ -43,6 +43,7 @@ import { initCosmicBackdrop } from './core/backdrop.js';
     import { initMouseMining } from './controls/mouse.js';
     import { initSurface } from './world/surface.js';
 import { initSpaceRadar } from "./ui/space_radar.js";
+import { initCargoStorage } from "./ui/cargo_storage.js";
 import { applyFullHD } from "./core/hd_upgrade.js";
 import { initSystemSkies } from "./core/system_skies.js";
 import { initCosmicAnomalies } from "./world/cosmic_anomalies.js";
@@ -97,6 +98,7 @@ const planets = initPlanets(core);
 
     initSui(shipCtrl, suits);
 initSpaceRadar({ THREE: core.THREE, shipCtrl, planets });
+initCargoStorage();
 applyFullHD({ THREE: core.THREE, core, planets });
 initSystemSkies({ THREE: core.THREE, core });
 initCosmicAnomalies({ THREE: core.THREE, core, shipCtrl });
