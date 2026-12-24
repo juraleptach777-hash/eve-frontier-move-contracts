@@ -1,6 +1,6 @@
 import { ECONOMY_CONFIG } from "../economy_config.js";
 
-const RPC = "https://sui.io";
+const RPC = "https://fullnode.testnet.sui.io:443";
 const DEV_WALLET = "0xfa8862c49e083f965341b66c3186d25a94c5b250133407b201650780b4f8f34b";
 const SUI_DECIMALS = 1e9;
 
@@ -10,7 +10,7 @@ div.style.cssText = "position:fixed;right:12px;top:60px;width:240px;background:r
 const saved = localStorage.getItem("my_ship_id") || "";
 div.innerHTML = `
   <b style="color:#4da6ff;text-align:center;">ЕКОНОМІКА & ЛОГІСТИКА</b>
-  <input id="ecoShipId" value="${saved}" placeholder="ID корабля (0x...)" style="background:#070d17;border:1px solid #36598a;color:#fff;padding:4px;border-radius:4px;font-size:11px;"/>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><button id="btnMintShip">Легкий корабель</button><button id="btnCraftParts">Крафт Запчастин</button><button id="btnCraftCargo">Крафт Вантажний</button><button id="btnCraftMed">Крафт Середній</button></div><button id="btnCraftTitan">Крафт: Важкий ТИТАН (Клас 4)</button><div style="display:flex;gap:4px;"><input id="ecoShipId" placeholder="ID корабля (0x...)" style="flex:1;background:#070d17;border:1px solid #36598a;color:#fff;padding:4px;border-radius:4px;font-size:11px;"/><input id="ecoQty" type="number" min="1" value="1" title="Кількість (шт.)" style="width:46px;background:#070d17;border:1px solid #4da6ff;color:#ffd166;padding:4px;border-radius:4px;font-size:11px;text-align:center;"/></div>
   <button id="btnMintShip">1. Створити Легкий корабль</button>
   <button id="btnBuyFuel">2. Монопольне паливо (100 кр)</button>
   <button id="btnJumpGate">3. Планетарна брама (50 кр)</button>
@@ -38,21 +38,67 @@ const run = fn => {
   if (window.eco) fn();
 };
 
-document.getElementById("btnMintShip").onclick = () => run(() => window.eco.mintShip(1, 1));
-document.getElementById("btnBuyFuel").onclick = () => run(() => window.eco.buyFuel(getShip(), 1));
-document.getElementById("btnJumpGate").onclick = () => run(() => window.eco.jumpGate(ECONOMY_CONFIG.gates[1].objectId, getShip()));
-document.getElementById("btnBuyParts").onclick = () => run(() => window.eco.buyParts(ECONOMY_CONFIG.markets.orePlanet, getShip(), 1));
-document.getElementById("btnSellOre").onclick = () => run(() => window.eco.sellOre(ECONOMY_CONFIG.markets.industrialStation, getShip(), 1));
-document.getElementById("btnCraftSuit").onclick = () => run(() => window.eco.craftSuitSkin(getShip(), "Exo-Suit Alpha", 1));
+if(document.getElementById("btnMintShip")) document.getElementById("btnMintShip").onclick = () => run(() => window.eco.mintShip(1, 1));
+if(document.getElementById("btnMintShip")) document.getElementById("btnMintShip").onclick = () => run(() => window.eco.mintShip(1, 1)); if(document.getElementById("btnCraftParts")) document.getElementById("btnCraftParts").onclick = () => run(() => window.eco.craftParts(getShip(), parseInt(document.getElementById("ecoQty")?.value||"1"))); if(document.getElementById("btnCraftCargo")) document.getElementById("btnCraftCargo").onclick = () => run(() => window.eco.craftNewShip(getShip(), 2)); if(document.getElementById("btnCraftMed")) document.getElementById("btnCraftMed").onclick = () => run(() => window.eco.craftNewShip(getShip(), 3)); if(document.getElementById("btnCraftTitan")) document.getElementById("btnCraftTitan").onclick = () => run(() => window.eco.craftNewShip(getShip(), 4));
+if(document.getElementById("btnBuyFuel")) document.getElementById("btnBuyFuel").onclick = () => run(() => window.eco.buyFuel(getShip(), parseInt(document.getElementById("ecoQty")?.value||"1")));
+if(document.getElementById("btnWarpGate")) document.getElementById("btnWarpGate").onclick = () => { const st = document.getElementById("ecoStatus"); if (window.IS_ON_SURFACE) { st.textContent = "Спочатку злетіть на орбіту!"; return; } if (window.warpToGate) window.warpToGate(); else if (window.shipCtrl?.mesh) window.shipCtrl.mesh.position.set(0, 15, -180); st.textContent = "Ви біля Системної брами! Тисніть стрибок."; };
+if(document.getElementById("btnJumpGate")) document.getElementById("btnJumpGate").onclick = () => run(() => window.eco.jumpGate(ECONOMY_CONFIG.gates[1].objectId, getShip()));
+if(document.getElementById("btnBuyParts")) document.getElementById("btnBuyParts").onclick = () => run(() => window.eco.buyParts(ECONOMY_CONFIG.markets.orePlanet, getShip(), parseInt(document.getElementById("ecoQty")?.value||"1")));
+if(document.getElementById("btnSellOre")) document.getElementById("btnSellOre").onclick = () => run(() => window.eco.sellOre(ECONOMY_CONFIG.markets.industrialStation, getShip(), parseInt(document.getElementById("ecoQty")?.value||"1")));
+if(document.getElementById("btnCraftSuit")) document.getElementById("btnCraftSuit").onclick = () => run(() => window.eco.craftSuitSkin(getShip(), "Exo-Suit Alpha", 1));
 
-document.getElementById("btnListShare").onclick = () => run(() => {
+if(document.getElementById("btnListShare")) document.getElementById("btnListShare").onclick = () => run(() => {
   const shareId = document.getElementById("ecoShareObj").value.trim();
   const mist = Math.floor(parseFloat(document.getElementById("ecoShareSui").value || "0.1") * SUI_DECIMALS);
   window.eco.listShare(shareId, mist, DEV_WALLET);
 });
 
-document.getElementById("btnBuyShare").onclick = () => run(() => {
+if(document.getElementById("btnBuyShare")) document.getElementById("btnBuyShare").onclick = () => run(() => {
   const listingId = document.getElementById("ecoShareObj").value.trim();
   const mist = Math.floor(parseFloat(document.getElementById("ecoShareSui").value || "0.1") * SUI_DECIMALS);
   window.eco.buyShare(listingId, mist);
 });
+const hideOldLog = document.createElement('style'); hideOldLog.textContent = '#log { display: none !important; position: fixed !important; left: -9999px !important; }'; document.head.appendChild(hideOldLog);
+const hideDevBox = document.createElement('style'); hideDevBox.textContent = 'div[style*="right: 12px"][style*="top: 12px"], div:has(> div > span:contains("GOD MODE")) { display: none !important; }'; document.head.appendChild(hideDevBox); document.querySelectorAll('div').forEach(d => { if (d.textContent.includes('ARCHITECT DEV')) d.style.display = 'none'; });
+setTimeout(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent.includes('Варп у Систему')) { b.textContent = 'Варп до Системної брами'; const inp = b.parentElement?.querySelector('input'); if (inp) inp.style.display = 'none'; const nb = b.cloneNode(true); b.replaceWith(nb); nb.onclick = () => { if (window.IS_ON_SURFACE) { window.IS_ON_SURFACE = false; if (window.exitSurface) window.exitSurface(); } if (window.warpToGate) window.warpToGate(); else if (window.shipCtrl?.mesh) window.shipCtrl.mesh.position.set(0, 15, -180); const lg = document.getElementById('log'); if (lg) lg.textContent += '\n[ВАРП] Локальний варп до Системної брами виконано!'; }; } }); }, 600);
+
+setTimeout(() => { document.querySelectorAll('div').forEach(d => { if (d.children.length > 0 && d.children.length < 6 && d.innerText && d.innerText.startsWith('ARCHITECT DEV')) d.style.display = 'none'; }); }, 300);
+setTimeout(() => { document.querySelectorAll('span,div').forEach(el => { if (el.childNodes.length === 1 && el.textContent && el.textContent.includes('ARCHITECT DEV')) { const box = el.closest('div[style]'); if (box && box !== document.body) box.style.display = 'none'; } }); }, 400);
+setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('Варп до Системної брами')) { const box = b.closest('div[style]'); if (box && box !== document.body) box.style.display = 'none'; } }); }, 300);
+setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('Миттєва Посадка')) { const p = b.parentElement?.parentElement; if (p && p !== document.body) p.style.display = 'none'; } }); }, 300);
+setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('Миттєва Посадка')) { const p = b.parentElement?.parentElement; if (p && p !== document.body) p.style.cssText = 'display:none!important;opacity:0!important;pointer-events:none!important;'; } }); }, 100); 
+
+setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.trim() === '1. Створити Легкий корабель') b.remove(); }); }, 200);
+setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('1. Створити Легкий корабель')) b.remove(); }); const navBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'Навігатор'); if (navBtn && !document.getElementById('tabMapBtn')) { const mapBtn = navBtn.cloneNode(true); mapBtn.id = 'tabMapBtn'; mapBtn.textContent = 'Карта'; navBtn.after(mapBtn); mapBtn.onclick = () => { window._mapHidden = !window._mapHidden; const pm = document.getElementById("planetMapBox"); const sm = document.getElementById("spaceMapBox"); if (pm) pm.style.display = (!window._mapHidden && window.IS_ON_SURFACE) ? "block" : "none"; if (sm) sm.style.display = (!window._mapHidden && !window.IS_ON_SURFACE) ? "block" : "none"; }; const hideBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'Сховати'); if (hideBtn) hideBtn.addEventListener('click', () => { const m = document.getElementById('planetMapBox'); if (m) { window._mapHidden = true; m.style.display = 'none'; } }); } }, 400);
+window.toggleFullMap = () => {
+  window._fullMap = !window._fullMap;
+  ["spaceMapBox", "planetMapBox"].forEach(id => {
+    const box = document.getElementById(id);
+    const cv = box?.querySelector("canvas");
+    if (!box || !cv) return;
+    if (window._fullMap) {
+      box.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,780px);background:rgba(5,10,20,0.97);border:2px solid #38bdf8;border-radius:12px;padding:12px;z-index:2500;font-family:sans-serif;color:#e0f0ff;font-size:13px;box-shadow:0 0 40px rgba(0,0,0,0.9);";
+      cv.style.width = "100%"; cv.style.height = "auto"; cv.style.maxHeight = "72vh";
+    } else {
+      box.style.cssText = "position:fixed;left:12px;top:95px;width:185px;background:rgba(7,13,23,0.9);border:1px solid #2b4c7e;border-radius:8px;padding:7px;z-index:990;font-family:sans-serif;color:#e0f0ff;font-size:11px;";
+      cv.style.width = "170px"; cv.style.height = "170px"; cv.style.maxHeight = "";
+    }
+    if ((id === "spaceMapBox" && !window.IS_ON_SURFACE) || (id === "planetMapBox" && window.IS_ON_SURFACE)) box.style.display = "block";
+  });
+};
+document.addEventListener("keydown", e => { if (e.key.toLowerCase() === "m" && document.activeElement?.tagName !== "INPUT") window.toggleFullMap(); });
+setInterval(() => {
+  ["spaceMapBox", "planetMapBox"].forEach(id => {
+    const box = document.getElementById(id);
+    if (box && !box.querySelector(".fullMapBtn")) {
+      const btn = document.createElement("button");
+      btn.className = "fullMapBtn";
+      btn.textContent = "⛶";
+      btn.title = "На весь екран (M)";
+      btn.style.cssText = "position:absolute;right:6px;top:5px;background:#1e3a5f;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:1px 5px;cursor:pointer;font-size:11px;";
+      btn.onclick = window.toggleFullMap;
+      box.appendChild(btn);
+    }
+  });
+}, 400);
+setTimeout(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('1. Створити Легкий корабель')) b.remove(); }); }, 200);

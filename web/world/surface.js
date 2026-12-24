@@ -1,18 +1,24 @@
+import { initPlanetNetwork } from "./planet_network.js";
+import { initPlanetWeather } from "./weather_biomes.js";
 export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   const scene = new THREE.Scene();
+  window._surfScene = scene;
+  
   scene.background = new THREE.Color(0x1c1208);
   scene.fog = new THREE.FogExp2(0x1c1208, 0.012);
   scene.add(new THREE.AmbientLight(0xfde68a, 1.5));
   const sun = new THREE.DirectionalLight(0xffb703, 3.2); sun.position.set(40, 80, 30); scene.add(sun);
 
-  const groundGeo = new THREE.PlaneGeometry(260, 260, 48, 48);
+  const groundGeo = new THREE.PlaneGeometry(2400, 2400, 160, 160);
+  const weather = initPlanetWeather({ THREE, scene, groundGeo });
   const posAttr = groundGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
     const x = posAttr.getX(i), y = posAttr.getY(i);
     posAttr.setZ(i, Math.hypot(x, y) < 18 ? 0 : (Math.sin(x * 0.12) * Math.cos(y * 0.12) * 3.5 + Math.random() * 0.8));
   }
   groundGeo.computeVertexNormals();
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85, flatShading: true });
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85, flatShading: false });
+  window._groundMat = groundMat;
   const ground = new THREE.Mesh(groundGeo, groundMat); ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
   const gate = new THREE.Group();
@@ -36,11 +42,11 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   );
   thrusterGlow.position.z = -3.8;
   landedShip.add(hull, wing, thrusterGlow);
-  landedShip.position.set(8, 2.2, 6);
+  landedShip.position.set(18, 2.2, 14);
   scene.add(landedShip); gate.scale.setScalar(1.3); scene.add(gate);
 
   const crystals = new Array();
-  const crysMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6, flatShading: true });
+  const crysMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.6, flatShading: false });
   for (let i = 0; i < 10; i++) {
     const c = new THREE.Mesh(new THREE.OctahedronGeometry(1.1 + Math.random(), 0), crysMat);
     const a = (i / 10) * Math.PI * 2, d = 22 + Math.random() * 40;
@@ -50,7 +56,7 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   }
 
   const foods = new Array();
-  const foodMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.5, flatShading: true });
+  const foodMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.5, flatShading: false });
   for (let i = 0; i < 10; i++) {
     const f = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), foodMat);
     const a = (i / 10) * Math.PI * 2 + 0.3, d = 16 + Math.random() * 35;
@@ -66,7 +72,7 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
     const maxHp = isTank ? 8 : 2;
     const m = new THREE.Group();
     const monMat = new THREE.MeshStandardMaterial({
-      color: isTank ? 0x581c87 : 0xb91c1c, emissive: isTank ? 0x3b0764 : 0x7f1d1d, emissiveIntensity: 0.45, flatShading: true
+      color: isTank ? 0x581c87 : 0xb91c1c, emissive: isTank ? 0x3b0764 : 0x7f1d1d, emissiveIntensity: 0.45, flatShading: false
     });
     const mBody = new THREE.Mesh(new THREE.ConeGeometry(1.2 * sc, 2.2 * sc, 5), monMat); mBody.position.y = 1.1 * sc;
     const mEye = new THREE.Mesh(new THREE.SphereGeometry(0.35 * sc, 8, 8), new THREE.MeshBasicMaterial({ color: isTank ? 0x38bdf8 : 0xfacc15 })); mEye.position.set(0, 1.5 * sc, 0.8 * sc);
@@ -100,6 +106,7 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
 
   explorer.add(body, helmet, pack, hornL, hornR, halo);
   scene.add(explorer);
+  const net = initPlanetNetwork({ THREE, scene, explorer });
 
   const beamMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0 });
   const beamGeo = new THREE.BufferGeometry().setFromPoints(new Array(new THREE.Vector3(), new THREE.Vector3())); scene.add(new THREE.Line(beamGeo, beamMat));
@@ -124,10 +131,12 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
     },
     setPlanetTheme(col, name) {
       groundMat.color.setHex(col); crysMat.color.setHex(col); crysMat.emissive.setHex(col);
-      if (name) planetName = name;
+      if (name) planetName = name; window._landTime = Date.now();
+      weather.applyTheme(col, planetName, sun);
       explorer.position.set(0, 0, 2); explorer.rotation.y = 0;
     },
     update(onExit) {
+      weather.update();
       portal.rotation.z += 0.02; halo.rotation.z += 0.04;
       for (const c of crystals) c.rotation.y += 0.015;
       for (const f of foods) f.rotation.y -= 0.012;
@@ -182,7 +191,8 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
         } else { beamMat.opacity = 0; mineTick = 0; }
       } else { beamMat.opacity = 0; mineTick = 0; hitTick = 0; }
 
-      if (explorer.position.distanceTo(gate.position) < 4.5 && onExit) onExit();
+      net.update(onExit);
+      if (window.IS_ON_SURFACE !== false && (Date.now() - (window._landTime || 0) > 3000) && Math.hypot(explorer.position.x - landedShip.position.x, explorer.position.z - landedShip.position.z) < 6.0 && onExit) { net.setVisible(false); explorer.position.set(0, 0, 2); window.IS_ON_SURFACE = false; if (window.exitSurface) window.exitSurface(); else if (onExit) onExit(); const lg = document.getElementById("log"); if (lg) lg.textContent += "\n[КОРАБЕЛЬ] Посадка в кабіну та зліт на орбіту!"; return; }
       const off = mouseMining ? mouseMining.getCameraOffset(7.5, 2.5, explorer.rotation.y) : new THREE.Vector3(0, 3.6, -7.5);
       camera.position.lerp(explorer.position.clone().add(off), 0.12);
       camera.lookAt(explorer.position.x, explorer.position.y + 1.5, explorer.position.z);

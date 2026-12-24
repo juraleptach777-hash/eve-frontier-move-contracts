@@ -20,7 +20,7 @@ export function bindEconomyActions(exec, P) {
     barter: (minerId, crafterId, oreAmt, partsAmt) => exec("trade::barter", tx => {
       tx.moveCall({ target: `${P}::trade::barter_ore_for_parts`, arguments: [tx.object(minerId), tx.object(crafterId), tx.pure.u64(oreAmt), tx.pure.u64(partsAmt)] });
     }),
-    craftParts: (shipId, count) => exec("craft::parts", tx => {
+    craftNewShip: (shipId, targetClass) => exec("craft::ship", tx => { tx.moveCall({ target: `${P}::craft::craft_ship`, arguments: [tx.object(shipId), tx.pure.u8(targetClass)] }); }), craftParts: (shipId, count) => exec("craft::parts", tx => {
       tx.moveCall({ target: `${P}::craft::craft_parts`, arguments: [tx.object(shipId), tx.pure.u64(count)] });
     }),
     craftSuitSkin: (shipId, name, tier) => exec("craft::suit_skin", tx => {
