@@ -98,7 +98,7 @@ const planets = initPlanets(core);
 
     initSui(shipCtrl, suits);
 initSpaceRadar({ THREE: core.THREE, shipCtrl, planets });
-initCargoStorage();
+initCargoStorage(); import("./ui/craft_panel.js?v=9").then(m => m.initCraftPanel());
 applyFullHD({ THREE: core.THREE, core, planets });
 initSystemSkies({ THREE: core.THREE, core });
 initCosmicAnomalies({ THREE: core.THREE, core, shipCtrl });

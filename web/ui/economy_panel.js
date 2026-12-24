@@ -9,14 +9,14 @@ div.style.cssText = "position:fixed;right:12px;top:60px;width:240px;background:r
 
 const saved = localStorage.getItem("my_ship_id") || "";
 div.innerHTML = `
-  <b style="color:#4da6ff;text-align:center;">ЕКОНОМІКА & ЛОГІСТИКА</b>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><button id="btnMintShip">Легкий корабель</button><button id="btnCraftParts">Крафт Запчастин</button><button id="btnCraftCargo">Крафт Вантажний</button><button id="btnCraftMed">Крафт Середній</button></div><button id="btnCraftTitan">Крафт: Важкий ТИТАН (Клас 4)</button><div style="display:flex;gap:4px;"><input id="ecoShipId" placeholder="ID корабля (0x...)" style="flex:1;background:#070d17;border:1px solid #36598a;color:#fff;padding:4px;border-radius:4px;font-size:11px;"/><input id="ecoQty" type="number" min="1" value="1" title="Кількість (шт.)" style="width:46px;background:#070d17;border:1px solid #4da6ff;color:#ffd166;padding:4px;border-radius:4px;font-size:11px;text-align:center;"/></div>
+  <b style="color:#4da6ff;text-align:center;">🏪 РИНОК ТА P2P-БІРЖА АКЦІЙ</b>
+  <div style="display:flex;gap:4px;"><input id="ecoShipId" placeholder="ID корабля (0x...)" style="flex:1;background:#070d17;border:1px solid #36598a;color:#fff;padding:4px;border-radius:4px;font-size:11px;"/><input id="ecoQty" type="number" min="1" value="1" title="Кількість (шт.)" style="width:46px;background:#070d17;border:1px solid #4da6ff;color:#ffd166;padding:4px;border-radius:4px;font-size:11px;text-align:center;"/></div>
   <button id="btnMintShip">1. Створити Легкий корабль</button>
-  <button id="btnBuyFuel">2. Монопольне паливо (100 кр)</button>
+  
   <button id="btnJumpGate">3. Планетарна брама (50 кр)</button>
-  <button id="btnBuyParts">4. Купити запчастини (Рудна)</button>
+  <button id="btnBuyCollector">Купити Авто-Колектор (250 кр)</button><button id="btnBuyParts">4. Купити запчастини (Рудна)</button>
   <button id="btnSellOre">5. Продати руду 200% (Пром)</button>
-  <button id="btnCraftSuit">6. Крафт NFT-скафандра</button>
+  
   <hr style="border:0;border-top:1px solid #2b4c7e;margin:3px 0;"/>
   <b style="color:#ffd166;text-align:center;">P2P-БІРЖА АКЦІЙ (SUI | 3%)</b>
   <input id="ecoShareObj" placeholder="ID Акції або Лота (0x...)" style="background:#070d17;border:1px solid #6b5b2b;color:#fff;padding:4px;border-radius:4px;font-size:11px;"/>
@@ -103,3 +103,5 @@ setInterval(() => {
 }, 400);
 setTimeout(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('1. Створити Легкий корабель')) b.remove(); }); }, 200);
 
+
+div.id='marketModal';const cm=document.createElement('button');cm.textContent='✕';cm.style.cssText='position:absolute;right:10px;top:10px;background:#1e293b;color:#f87171;border:1px solid #f87171;border-radius:4px;padding:2px 8px;cursor:pointer;';cm.onclick=()=>{div.style.display='none';};div.appendChild(cm);window.toggleMarket=()=>{div.style.display=div.style.display==='none'?'flex':'none';};document.addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B'||e.key==='и'||e.key==='И')&&document.activeElement?.tagName!=='INPUT')window.toggleMarket();});setInterval(()=>{document.querySelectorAll('button').forEach(b=>{const t=(b.textContent||'').trim();if(t==='Економіка'||/^(Скафандр|Колектор|Енергія|Ремонт|Фортеця)$/i.test(t.replace(/^[^\wА-Яа-яІіЇїЄє]+/,'')))b.remove();});const cr=document.getElementById('tabCraftBtn');if(cr&&!document.getElementById('tabMarketBtn')){const mb=cr.cloneNode(true);mb.id='tabMarketBtn';mb.textContent='Ринок';cr.after(mb);mb.onclick=window.toggleMarket;}const mB=document.getElementById('tabMarketBtn');const oc=Array.from(document.querySelectorAll('button')).find(b=>b.id!=='tabCorpBtn'&&(b.textContent||'').includes('Корпорація'));if(mB&&oc&&!document.getElementById('tabCorpBtn')){const cb=mB.cloneNode(true);cb.id='tabCorpBtn';cb.textContent='Корпорація';mB.after(cb);cb.onclick=()=>oc.click();oc.style.display='none';}},350);
