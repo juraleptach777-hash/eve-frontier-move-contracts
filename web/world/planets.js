@@ -3,7 +3,7 @@ export function initPlanets({ THREE, scene }) {
 
   const makePlanetTexture = (style) => {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 256;
+    c.width = 2048; c.height = 1024;
     const ctx = c.getContext('2d');
 
     if (style === 'earth') {
