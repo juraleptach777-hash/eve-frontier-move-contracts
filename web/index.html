@@ -120,11 +120,11 @@ planets.update();
       shipCtrl.update();
       return false;
     });
-    import './ui/economy_panel.js';
+    import './ui/economy_panel.js?v=3';
 </script>
   <script type="module" src="./ui/galaxy_nav.js"></script>
   <script type="module" src="./ui/window_manager.js"></script>
   <script type="module" src="./ui/dev_monitor.js"></script>
   <script type="module" src="./ui/architect_panel.js"></script>
-</body>
+<script>new MutationObserver(() => document.querySelectorAll("button").forEach(b => { if (/1\.\s*(Створити|Mint)/i.test(b.textContent)) b.remove(); })).observe(document.body, { childList: true, subtree: true, characterData: true });</script></body>
 </html>

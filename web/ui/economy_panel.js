@@ -68,7 +68,7 @@ setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.tex
 setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('Миттєва Посадка')) { const p = b.parentElement?.parentElement; if (p && p !== document.body) p.style.display = 'none'; } }); }, 300);
 setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('Миттєва Посадка')) { const p = b.parentElement?.parentElement; if (p && p !== document.body) p.style.cssText = 'display:none!important;opacity:0!important;pointer-events:none!important;'; } }); }, 100); 
 
-setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.trim() === '1. Створити Легкий корабель') b.remove(); }); }, 200);
+
 setInterval(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('1. Створити Легкий корабель')) b.remove(); }); const navBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'Навігатор'); if (navBtn && !document.getElementById('tabMapBtn')) { const mapBtn = navBtn.cloneNode(true); mapBtn.id = 'tabMapBtn'; mapBtn.textContent = 'Карта'; navBtn.after(mapBtn); mapBtn.onclick = () => { window._mapHidden = !window._mapHidden; const pm = document.getElementById("planetMapBox"); const sm = document.getElementById("spaceMapBox"); if (pm) pm.style.display = (!window._mapHidden && window.IS_ON_SURFACE) ? "block" : "none"; if (sm) sm.style.display = (!window._mapHidden && !window.IS_ON_SURFACE) ? "block" : "none"; }; const hideBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'Сховати'); if (hideBtn) hideBtn.addEventListener('click', () => { const m = document.getElementById('planetMapBox'); if (m) { window._mapHidden = true; m.style.display = 'none'; } }); } }, 400);
 window.toggleFullMap = () => {
   window._fullMap = !window._fullMap;
@@ -102,3 +102,4 @@ setInterval(() => {
   });
 }, 400);
 setTimeout(() => { document.querySelectorAll('button').forEach(b => { if (b.textContent && b.textContent.includes('1. Створити Легкий корабель')) b.remove(); }); }, 200);
+
