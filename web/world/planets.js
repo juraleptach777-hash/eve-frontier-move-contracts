@@ -64,7 +64,7 @@ export function initPlanets({ THREE, scene }) {
     acid: makePlanetTexture('acid')
   };
 
-  const sharedGeo = new THREE.SphereGeometry(1, 32, 24);
+  const sharedGeo = new THREE.SphereGeometry(1, 96, 64);
   const sharedRingGeo = new THREE.RingGeometry(1.32, 2.15, 48);
 
   const addPlanet = (name, planetClass, suitReq, resourceName, resourceColor, radius, texKey, atmoColor, pos, hasRing = false, ringColor = 0xfde68a, systemId = 1) => {
