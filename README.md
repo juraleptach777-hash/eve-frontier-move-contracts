@@ -1,6 +1,6 @@
-# EVE Frontier & Sui Move Smart Contracts
+﻿# VELKORYN: Star Worlds & Sui Move Smart Contracts
 
-A collection of production-ready smart contracts written in **Move** for **EVE Frontier** and the **Sui** ecosystem, focused on autonomous space infrastructure, player-driven economies, corporate governance, and on-chain planetary survival NFTs.
+A collection of production-ready smart contracts written in **Move** for **VELKORYN: Star Worlds** and the **Sui** ecosystem, focused on autonomous space infrastructure, player-driven economies, corporate governance, and on-chain planetary survival NFTs.
 
 ## Live Deployment (Sui Testnet)
 * **Planetary Expedition NFT Contract (`planetary_expedition`):**
@@ -30,7 +30,7 @@ An on-chain equity, governance, and dividend distribution system for space allia
 * **Shareholder Voting:** Weighted on-chain governance where `1 share = 1 vote`.
 * **Anti-Corruption Slashing:** Permanently blacklists traitors, freezes their payouts, and confiscates their shares back into the corporation's public pool.
 
-### 4. EVE Frontier Trading Post Security Extension (`allowlist.move`)
+### 4. VELKORYN: Star Worlds Trading Post Security Extension (`allowlist.move`)
 A custom extension built on top of CCP Games' official `builder-scaffold` (`trade` package):
 * **Pirate Blacklist:** Inverts standard allowlists to permit all peaceful pilots while blocking flagged pirates (`EPlayerIsBlacklisted`).
 * **Station Alert Quarantine (`is_under_attack`):** Allows station owners to lock down civilian trade during active pirate raids (`EStationUnderAttack`).
@@ -38,3 +38,4 @@ A custom extension built on top of CCP Games' official `builder-scaffold` (`trad
 ## Tech Stack
 * **Language:** Move (Sui Framework)
 * **Tools:** Sui CLI, VS Code (`move-analyzer`), Git
+
