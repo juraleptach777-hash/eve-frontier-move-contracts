@@ -1,4 +1,4 @@
-import { initPlanetNetwork } from "./planet_network.js";
+﻿import { initPlanetNetwork } from "./planet_network.js";
 import { initPlanetWeather } from "./weather_biomes.js";
 export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   const scene = new THREE.Scene();
@@ -6,8 +6,8 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   
   scene.background = new THREE.Color(0x1c1208);
   scene.fog = new THREE.FogExp2(0x1c1208, 0.012);
-  scene.add(new THREE.AmbientLight(0xfde68a, 1.5));
-  const sun = new THREE.DirectionalLight(0xffb703, 3.2); sun.position.set(40, 80, 30); scene.add(sun);
+  scene.add(new THREE.AmbientLight(0xe4edff, 0.75));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.4); sun.position.set(40, 80, 30); scene.add(sun);
 
   const groundGeo = new THREE.PlaneGeometry(2400, 2400, 256, 256);
   const weather = initPlanetWeather({ THREE, scene, groundGeo });
