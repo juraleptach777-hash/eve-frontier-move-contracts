@@ -1,5 +1,6 @@
 export function initShipSync() {
-  const RPC = ("https://fullnode." + "testnet.sui.io:443");
+  const RPC = "https://fullnode." + "testnet.sui.io:443";
+  const DEV_ADDR = "0xfa8862c49e083f965341b66c3186d25a94c5b250133407b201650780b4f8f34b";
   const isValidId = (id) => typeof id === "string" && /^0x[a-fA-F0-9]{64}$/.test(id) && !/^0x0+$/.test(id);
 
   const patchEco = () => {
@@ -21,14 +22,14 @@ export function initShipSync() {
   const sync = async () => {
     patchEco();
     try {
-      const addr = window._suiAddress || (document.body.innerText.match(/0x[a-fA-F0-9]{64}/) || [])[0];
-      const targetAddr = isValidId(addr) ? addr : "0xfa8862c49e083f965341b66c3186d25a94c5b250133407b201650780b4f8f34b";
+      const found = (document.body.innerText.match(/0x[a-fA-F0-9]{64}/) || [])[0];
+      const addr = isValidId(found) ? found : DEV_ADDR;
       const res = await fetch(RPC, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           jsonrpc: "2.0", id: 1, method: "suix_getOwnedObjects",
-          params: [targetAddr, { options: { showType: true } }]
+          params: [addr, { options: { showType: true } }]
         })
       });
       const json = await res.json();
@@ -40,8 +41,8 @@ export function initShipSync() {
         const inp = document.getElementById("ecoShipId");
         if (inp && !isValidId(inp.value.trim())) inp.value = best;
         document.querySelectorAll("div, span").forEach(el => {
-          if (el.children.length === 0 && el.textContent?.includes("NFT Корабель: Не створено")) {
-            el.textContent = el.textContent.replace(/Не створено[^)]*\)?/, `NFT Корабель: ${best.slice(0, 8)}...${best.slice(-4)}`);
+          if (el.children.length === 0 && el.textContent?.includes("Не створено")) {
+            el.textContent = el.textContent.replace(/Не створено.*/, `${best.slice(0, 8)}...${best.slice(-4)}`);
           }
         });
         if (prev !== best) {
@@ -53,5 +54,5 @@ export function initShipSync() {
   };
 
   sync();
-  setInterval(sync, 4000);
+  setInterval(sync, 3500);
 }
