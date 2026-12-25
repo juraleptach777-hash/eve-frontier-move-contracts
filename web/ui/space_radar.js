@@ -8,4 +8,22 @@ export function initSpaceRadar({ THREE, shipCtrl, planets }) { const box = docum
       ctx.fillText("🛸 " + (st.name || ("Станція #" + (idx + 1))), sx - 24, sz - 12);
       nodes.push({ x: sx, y: sz, pos: { x: st.x, y: 10, z: st.z }, p: { geometry: { parameters: { radius: 10 } } }, name: st.name || "Станція" });
     });
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.arc(C, C, 285, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    (window.ASTEROID_BELTS || [
+      { name: "☄️ Астероїди Альфа", x: 245, y: 14, z: -210 },
+      { name: "☄️ Астероїди Бета", x: -255, y: -12, z: -200 },
+      { name: "☄️ Астероїди Гамма", x: -230, y: 18, z: 235 },
+      { name: "☄️ Астероїди Дельта", x: 240, y: -10, z: 225 }
+    ]).forEach(ab => {
+      const aa = Math.atan2(ab.z, ab.x), ar = 285;
+      const ax = C + Math.cos(aa) * ar, az = C + Math.sin(aa) * ar;
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.moveTo(ax, az - 7); ctx.lineTo(ax + 7, az); ctx.lineTo(ax, az + 7); ctx.lineTo(ax - 7, az); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fcd34d"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(ab.name, ax - 36, az - 10);
+      nodes.push({ x: ax, y: az, pos: { x: ab.x, y: ab.y, z: ab.z }, p: { geometry: { parameters: { radius: 12 } } }, name: ab.name });
+    });
     if (shipCtrl?.mesh) { const sp = shipCtrl.mesh.position; const sa = Math.atan2(sp.z, sp.x); const sr = Math.min(RMAX, Math.max(40, Math.hypot(sp.x, sp.z) * 0.65)); const sx = C + Math.cos(sa) * sr, sz = C + Math.sin(sa) * sr; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(sx, sz, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#38bdf8"; ctx.font = "bold 14px sans-serif"; ctx.fillText("ВИ", sx + 10, sz - 8); } }, 120); } window.toggleFullMap = () => { window._fullMap = !window._fullMap; ["spaceMapBox", "planetMapBox"].forEach(id => { const b = document.getElementById(id), cv = b?.querySelector("canvas"); if (!b || !cv) return; if (window._fullMap) { b.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,800px);background:rgba(5,10,20,0.97);border:2px solid #38bdf8;border-radius:12px;padding:12px;z-index:2500;color:#e0f0ff;font-family:sans-serif;font-size:13px;"; cv.style.cssText = "width:100%;height:auto;max-height:74vh;display:block;margin:0 auto;border:1px solid #1e3a5f;background:#03060c;cursor:pointer;"; } else { b.style.cssText = "position:fixed;left:12px;top:95px;width:185px;background:rgba(7,13,23,0.92);border:1px solid #2b4c7e;border-radius:8px;padding:7px;z-index:990;color:#e0f0ff;font-family:sans-serif;font-size:11px;"; cv.style.cssText = "width:170px;height:170px;display:block;margin:0 auto;border:1px solid #1e3a5f;background:#03060c;cursor:pointer;"; } if ((id === "spaceMapBox" && !window.IS_ON_SURFACE) || (id === "planetMapBox" && window.IS_ON_SURFACE)) b.style.display = "block"; }); }; document.addEventListener("keydown", e => { if ((e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь") && document.activeElement?.tagName !== "INPUT") window.toggleFullMap(); }); setInterval(() => { ["spaceMapBox", "planetMapBox"].forEach(id => { const b = document.getElementById(id); if (b && !b.querySelector(".fullBtn")) { const btn = document.createElement("button"); btn.className = "fullBtn"; btn.textContent = "[+]"; btn.style.cssText = "position:absolute;right:6px;top:5px;background:#1e3a5f;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:1px 5px;cursor:pointer;font-size:11px;"; btn.onclick = window.toggleFullMap; b.appendChild(btn); } }); }, 300);
