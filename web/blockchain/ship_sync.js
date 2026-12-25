@@ -33,8 +33,8 @@ export function initShipSync() {
         })
       });
       const json = await res.json();
-      const ships = (json?.result?.data || []).filter(o => (o.data?.type || "").toLowerCase().includes("ship"));
-      const best = ships[ships.length - 1]?.data?.objectId;
+      const all = (json?.result?.data || []).filter(o => o.data?.objectId && !o.data?.type?.startsWith("0x2::coin::Coin")); const ships = all.filter(o => (o.data?.type || "").toLowerCase().includes("ship")); const pick = ships.length ? ships : all;
+      const best = pick[pick.length - 1]?.data?.objectId;
       if (isValidId(best)) {
         const prev = localStorage.getItem("my_ship_id");
         localStorage.setItem("my_ship_id", best);
