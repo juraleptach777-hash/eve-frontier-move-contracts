@@ -18,50 +18,76 @@ export function initNpcConvoys() {
         [[-1.9, -2], [1.9, -2], [-1.9, 2], [1.9, 2]].forEach(([cx, cz]) => {
           const c = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 3.2), gold); c.position.set(cx, 0, cz); g.add(c);
         });
-        const th = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.0, 10), eng);
-        th.rotation.x = Math.PI / 2; th.position.set(0, 0, -6); g.add(th);
       } else if (type === "patrol") {
         const nose = new THREE.Mesh(new THREE.ConeGeometry(2.2, 11, 6), metal); nose.rotation.x = Math.PI / 2;
         const wing = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.4, 3.5), dark); wing.position.z = -1;
-        const th = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 1.0, 10), eng);
-        th.rotation.x = Math.PI / 2; th.position.set(0, 0, -5.8);
-        g.add(nose, wing, th);
+        g.add(nose, wing);
       } else {
         const nose = new THREE.Mesh(new THREE.ConeGeometry(1.3, 6.5, 8), metal); nose.rotation.x = Math.PI / 2;
         const wing = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.25, 2.2), dark); wing.position.z = -0.8;
-        const th = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 0.8, 10), eng);
-        th.rotation.x = Math.PI / 2; th.position.set(0, 0, -3.5);
-        g.add(nose, wing, th);
+        g.add(nose, wing);
       }
+      const th = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 1.0, 10), eng);
+      th.rotation.x = Math.PI / 2; th.position.set(0, 0, -4.5);
+      g.add(th);
+      g.scale.set(2.0, 2.0, 2.0);
       return g;
     };
 
-    const mkLabel = (txt, col) => {
-      const cv = document.createElement("canvas"); cv.width = 360; cv.height = 64;
-      const cx = cv.getContext("2d");
-      cx.fillStyle = "rgba(5,12,24,0.82)"; cx.fillRect(6, 8, 348, 48);
-      cx.strokeStyle = col; cx.lineWidth = 2; cx.strokeRect(6, 8, 348, 48);
-      cx.fillStyle = col; cx.font = "bold 19px sans-serif"; cx.textAlign = "center";
-      cx.fillText(txt, 180, 39);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
-      sp.position.set(0, 5.2, 0); sp.scale.set(16, 2.8, 1);
-      return sp;
+    const mkSprite = () => {
+      const cv = document.createElement("canvas"); cv.width = 440; cv.height = 72;
+      const tex = new THREE.CanvasTexture(cv);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sp.position.set(0, 6.2, 0); sp.scale.set(20, 3.3, 1);
+      return { sp, cv, tex };
     };
 
-    const FLEET_SPEC = [
-      { name: "🚚 Конвой Гільдії #1", type: "cargo", col: "#fbbf24", spd: 0.24, r: 48, off: 0.0, y: 14 },
-      { name: "🚚 Рудовоз «Атлант»", type: "cargo", col: "#fbbf24", spd: 0.21, r: 68, off: 2.1, y: -8 },
-      { name: "🛡️ Патруль «Варта-1»", type: "patrol", col: "#38bdf8", spd: 0.32, r: 38, off: 1.0, y: 18 },
-      { name: "🛡️ Фрегат «Оріон»", type: "patrol", col: "#38bdf8", spd: 0.29, r: 58, off: 4.2, y: -12 },
-      { name: "⚡ Кур'єр «Спалах»", type: "scout", col: "#4ade80", spd: 0.44, r: 44, off: 3.1, y: 22 },
-      { name: "⚡ Розвідник «Ксено»", type: "scout", col: "#c084fc", spd: 0.41, r: 78, off: 5.3, y: 6 }
+    const drawStatus = (ui, name, status, col) => {
+      const cx = ui.cv.getContext("2d");
+      cx.clearRect(0, 0, 440, 72);
+      cx.fillStyle = "rgba(5,12,24,0.85)"; cx.fillRect(6, 6, 428, 60);
+      cx.strokeStyle = col; cx.lineWidth = 2.5; cx.strokeRect(6, 6, 428, 60);
+      cx.fillStyle = col; cx.font = "bold 18px sans-serif"; cx.textAlign = "center";
+      cx.fillText(name, 220, 31);
+      cx.fillStyle = "#e2e8f0"; cx.font = "15px sans-serif";
+      cx.fillText(status, 220, 54);
+      ui.tex.needsUpdate = true;
+    };
+
+    const getWaypoints = () => {
+      const pts = [];
+      scene.traverse(o => {
+        if (o.isMesh && o.geometry?.type === "SphereGeometry" && (o.geometry.parameters?.radius || 0) >= 8 && (o.geometry.parameters?.radius || 0) < 150) {
+          pts.push({ pos: o.position.clone(), r: o.geometry.parameters.radius, kind: "planet" });
+        }
+      });
+      const curSys = Number(window.CURRENT_SYSTEM_IDX || 0);
+      const depSt = JSON.parse(localStorage.getItem("deployed_stations") || "[]").filter(d => (d.sysId ?? 0) === curSys);
+      depSt.forEach(s => pts.push({ pos: new THREE.Vector3(s.x, s.y, s.z), r: 32, kind: "player_station" }));
+      if (curSys === 0) pts.push({ pos: new THREE.Vector3(95, 10, -85), r: 32, kind: "station" });
+      if (!pts.length) pts.push({ pos: new THREE.Vector3(0, 10, 0), r: 30, kind: "planet" }, { pos: new THREE.Vector3(140, 15, -120), r: 30, kind: "station" });
+      return pts;
+    };
+
+    const AGENTS = [
+      { name: "🚚 Рудовоз «Атлант»", type: "cargo", col: "#fbbf24", spd: 0.42 },
+      { name: "🚚 Конвой Гільдії #1", type: "cargo", col: "#fbbf24", spd: 0.38 },
+      { name: "⛏️ Шахтар «Кобальт»", type: "scout", col: "#4ade80", spd: 0.55 },
+      { name: "⛏️ Старатель «Титан»", type: "scout", col: "#34d399", spd: 0.52 },
+      { name: "🛡️ Патруль «Варта-1»", type: "patrol", col: "#38bdf8", spd: 0.48 },
+      { name: "⚡ Торговець «Оріон»", type: "patrol", col: "#c084fc", spd: 0.58 }
     ];
 
-    const ships = FLEET_SPEC.map((spec, idx) => {
-      const mesh = buildNpcShip(spec.type); mesh.scale.set(2.2, 2.2, 2.2);
-      mesh.add(mkLabel(spec.name, spec.col));
-      scene.add(mesh);
-      return { ...spec, mesh, ang: spec.off, idx, lastToll: 0 };
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.75 });
+    const bots = AGENTS.map((a, i) => {
+      const mesh = buildNpcShip(a.type);
+      const ui = mkSprite();
+      mesh.add(ui.sp);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.6, 1, 8), beamMat);
+      beam.visible = false;
+      scene.add(mesh, beam);
+      mesh.position.set(-120 + i * 55, 12 + (i % 3) * 14, -90 + (i % 2) * 110);
+      return { ...a, mesh, ui, beam, state: "fly_mine", target: null, cargo: 0, timer: 0, lastTxt: "" };
     });
 
     const hailHud = document.createElement("div");
@@ -71,49 +97,99 @@ export function initNpcConvoys() {
     const hailNearest = () => {
       const pMesh = window.shipCtrl?.mesh;
       if (!pMesh || window.IS_ON_SURFACE || window.IS_ON_STATION) return;
-      const near = ships.find(s => s.mesh.visible && pMesh.position.distanceTo(s.mesh.position) < 55);
+      const near = bots.find(b => b.mesh.visible && pMesh.position.distanceTo(b.mesh.position) < 65);
       if (!near) return;
-      const bonus = near.type === "cargo" ? 40 : 20;
+      const bonus = 35;
       localStorage.setItem("player_credits", String(Number(localStorage.getItem("player_credits") || 1000) + bonus));
       const lg = document.getElementById("log");
-      if (lg) lg.textContent += `\n[РАДІО] ${near.name}: "Вітаємо на орбіті, капітане! Передаємо навігаційні дані (+${bonus} кр)."`;
+      if (lg) lg.textContent += `\n[РАДІО] ${near.name}: "Везем партію руди (${near.cargo}% трюму)! Тримайте частку за супровід (+${bonus} кр)."`;
     };
     hailHud.onclick = hailNearest;
     document.addEventListener("keydown", e => {
       if ((e.key === "v" || e.key === "V" || e.key === "м" || e.key === "М") && document.activeElement?.tagName !== "INPUT") hailNearest();
     });
 
+    const pickTarget = (wps, kindPref, idx) => {
+      const list = wps.filter(w => w.kind === kindPref);
+      const pool = list.length ? list : wps;
+      return pool[idx % pool.length];
+    };
+
     const tick = () => {
       requestAnimationFrame(tick);
       const hide = Boolean(window.IS_ON_SURFACE || window.IS_ON_STATION);
-      const curSys = Number(window.CURRENT_SYSTEM_IDX || 0);
-      const depSt = JSON.parse(localStorage.getItem("deployed_stations") || "[]").filter(d => (d.sysId ?? 0) === curSys);
-      const hub = depSt[0] || (curSys === 0 ? { x: 95, y: 10, z: -85 } : { x: 0, y: 10, z: 0 });
+      const wps = getWaypoints();
 
-      ships.forEach(s => {
-        s.mesh.visible = !hide;
-        if (hide) return;
-        s.ang += s.spd * 0.0045;
-        const pm = window.shipCtrl?.mesh?.position; const cx = pm ? pm.x : hub.x, cz = pm ? pm.z : hub.z;
-        const nx = cx + Math.cos(s.ang) * s.r;
-        const nz = cz + Math.sin(s.ang * 0.85) * s.r;
-        const baseY = pm ? pm.y : 10; const ny = baseY + (s.y * 0.4) + Math.sin(s.ang * 2) * 4;
-        s.mesh.lookAt(nx, ny, nz);
-        s.mesh.position.set(nx, ny, nz);
+      bots.forEach((b, i) => {
+        b.mesh.visible = !hide;
+        if (hide) { b.beam.visible = false; return; }
 
-        if (s.type === "cargo" && depSt.length > 0 && Math.hypot(nx - depSt[0].x, nz - depSt[0].z) < 28 && Date.now() - s.lastToll > 25000) {
-          s.lastToll = Date.now();
-          localStorage.setItem("player_credits", String(Number(localStorage.getItem("player_credits") || 1000) + 25));
-          const lg = document.getElementById("log");
-          if (lg) lg.textContent += `\n[СТАНЦІЯ] ${s.name} пройшов докінг на вашій станції: +25 кр мита!`;
+        if (!b.target) {
+          const wantStation = b.state === "fly_sell";
+          const wp = wantStation ? (pickTarget(wps, "player_station", i) || pickTarget(wps, "station", i)) : pickTarget(wps, "planet", i + Math.floor(Date.now() / 15000));
+          const ang = (i * 1.3) + Math.random() * 0.8;
+          b.target = {
+            pos: wp.pos.clone().add(new THREE.Vector3(Math.cos(ang) * (wp.r + 24), 8 + (i % 3) * 6, Math.sin(ang) * (wp.r + 24))),
+            core: wp.pos.clone(),
+            kind: wp.kind
+          };
+        }
+
+        let stTxt = "";
+        if (b.state === "mining") {
+          b.timer += 1;
+          b.cargo = Math.min(100, Math.round((b.timer / 240) * 100));
+          stTxt = `⛏️ Видобуток руди (${b.cargo}%)`;
+          b.mesh.lookAt(b.target.core);
+          const dist = b.mesh.position.distanceTo(b.target.core);
+          b.beam.visible = true;
+          b.beam.scale.set(1, dist, 1);
+          b.beam.position.copy(b.mesh.position).lerp(b.target.core, 0.5);
+          b.beam.lookAt(b.target.core);
+          b.beam.rotateX(Math.PI / 2);
+          if (b.timer >= 240) {
+            b.beam.visible = false;
+            b.state = "fly_sell";
+            b.target = null;
+            b.timer = 0;
+          }
+        } else {
+          b.beam.visible = false;
+          const toT = b.target.pos.clone().sub(b.mesh.position);
+          const d = toT.length();
+          if (d > 4) {
+            toT.normalize().multiplyScalar(b.spd);
+            b.mesh.position.add(toT);
+            b.mesh.lookAt(b.target.pos);
+            stTxt = b.state === "fly_sell" ? `🛸 Рейс на станцію (Трюм ${b.cargo}%)` : `✈️ Політ до родовища`;
+          } else {
+            if (b.state === "fly_mine") {
+              b.state = "mining";
+              b.timer = 0;
+            } else {
+              if (b.target.kind === "player_station") {
+                localStorage.setItem("player_credits", String(Number(localStorage.getItem("player_credits") || 1000) + 35));
+                const lg = document.getElementById("log");
+                if (lg) lg.textContent += `\n[ТОРГІВЛЯ NPC] ${b.name} продав руду на вашій станції: +35 кр мита!`;
+              }
+              b.cargo = 0;
+              b.state = "fly_mine";
+              b.target = null;
+            }
+          }
+        }
+
+        if (stTxt && stTxt !== b.lastTxt) {
+          b.lastTxt = stTxt;
+          drawStatus(b.ui, b.name, stTxt, b.col);
         }
       });
 
       const pMesh = window.shipCtrl?.mesh;
-      const near = !hide && pMesh && ships.find(s => pMesh.position.distanceTo(s.mesh.position) < 55);
+      const near = !hide && pMesh && bots.find(b => pMesh.position.distanceTo(b.mesh.position) < 65);
       if (near) {
         hailHud.style.display = "block";
-        hailHud.textContent = `📡 Поруч ${near.name} — Натисніть [V] для виходу на зв'язок`;
+        hailHud.textContent = `📡 Поруч ${near.name} — Натисніть [V] для радіозв'язку`;
       } else {
         hailHud.style.display = "none";
       }
