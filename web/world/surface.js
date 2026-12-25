@@ -9,7 +9,7 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
   scene.add(new THREE.AmbientLight(0xfde68a, 1.5));
   const sun = new THREE.DirectionalLight(0xffb703, 3.2); sun.position.set(40, 80, 30); scene.add(sun);
 
-  const groundGeo = new THREE.PlaneGeometry(2400, 2400, 160, 160);
+  const groundGeo = new THREE.PlaneGeometry(2400, 2400, 256, 256);
   const weather = initPlanetWeather({ THREE, scene, groundGeo });
   const posAttr = groundGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
