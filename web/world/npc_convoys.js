@@ -49,16 +49,16 @@ export function initNpcConvoys() {
     };
 
     const FLEET_SPEC = [
-      { name: "🚚 Конвой Гільдії #1", type: "cargo", col: "#fbbf24", spd: 0.24, r: 120, off: 0.0, y: 14 },
-      { name: "🚚 Рудовоз «Атлант»", type: "cargo", col: "#fbbf24", spd: 0.21, r: 165, off: 2.1, y: -8 },
-      { name: "🛡️ Патруль «Варта-1»", type: "patrol", col: "#38bdf8", spd: 0.32, r: 95, off: 1.0, y: 18 },
-      { name: "🛡️ Фрегат «Оріон»", type: "patrol", col: "#38bdf8", spd: 0.29, r: 145, off: 4.2, y: -12 },
-      { name: "⚡ Кур'єр «Спалах»", type: "scout", col: "#4ade80", spd: 0.44, r: 110, off: 3.1, y: 22 },
-      { name: "⚡ Розвідник «Ксено»", type: "scout", col: "#c084fc", spd: 0.41, r: 185, off: 5.3, y: 6 }
+      { name: "🚚 Конвой Гільдії #1", type: "cargo", col: "#fbbf24", spd: 0.24, r: 48, off: 0.0, y: 14 },
+      { name: "🚚 Рудовоз «Атлант»", type: "cargo", col: "#fbbf24", spd: 0.21, r: 68, off: 2.1, y: -8 },
+      { name: "🛡️ Патруль «Варта-1»", type: "patrol", col: "#38bdf8", spd: 0.32, r: 38, off: 1.0, y: 18 },
+      { name: "🛡️ Фрегат «Оріон»", type: "patrol", col: "#38bdf8", spd: 0.29, r: 58, off: 4.2, y: -12 },
+      { name: "⚡ Кур'єр «Спалах»", type: "scout", col: "#4ade80", spd: 0.44, r: 44, off: 3.1, y: 22 },
+      { name: "⚡ Розвідник «Ксено»", type: "scout", col: "#c084fc", spd: 0.41, r: 78, off: 5.3, y: 6 }
     ];
 
     const ships = FLEET_SPEC.map((spec, idx) => {
-      const mesh = buildNpcShip(spec.type);
+      const mesh = buildNpcShip(spec.type); mesh.scale.set(2.2, 2.2, 2.2);
       mesh.add(mkLabel(spec.name, spec.col));
       scene.add(mesh);
       return { ...spec, mesh, ang: spec.off, idx, lastToll: 0 };
@@ -94,10 +94,10 @@ export function initNpcConvoys() {
         s.mesh.visible = !hide;
         if (hide) return;
         s.ang += s.spd * 0.0045;
-        const cx = hub.x * 0.5, cz = hub.z * 0.5;
+        const pm = window.shipCtrl?.mesh?.position; const cx = pm ? pm.x : hub.x, cz = pm ? pm.z : hub.z;
         const nx = cx + Math.cos(s.ang) * s.r;
         const nz = cz + Math.sin(s.ang * 0.85) * s.r;
-        const ny = s.y + Math.sin(s.ang * 2) * 6;
+        const baseY = pm ? pm.y : 10; const ny = baseY + (s.y * 0.4) + Math.sin(s.ang * 2) * 4;
         s.mesh.lookAt(nx, ny, nz);
         s.mesh.position.set(nx, ny, nz);
 
