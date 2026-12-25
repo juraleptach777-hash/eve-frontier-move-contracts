@@ -128,5 +128,5 @@ planets.update();
   <script type="module" src="./ui/window_manager.js"></script>
   <script type="module" src="./ui/dev_monitor.js"></script>
   <script type="module" src="./ui/architect_panel.js"></script>
-<script>new MutationObserver(() => document.querySelectorAll("button").forEach(b => { if (/1\.\s*(Створити|Mint)/i.test(b.textContent)) b.remove(); })).observe(document.body, { childList: true, subtree: true, characterData: true });</script><script type="module">import { initSpaceStation } from "./world/space_station.js"; initSpaceStation(); import("./world/station_crew.js").then(m => m.initStationCrew()); import("./world/suit_weather.js").then(m => m.initSuitWeather());</script></body>
+<script>new MutationObserver(() => document.querySelectorAll("button").forEach(b => { if (/1\.\s*(Створити|Mint)/i.test(b.textContent)) b.remove(); })).observe(document.body, { childList: true, subtree: true, characterData: true });</script><script type="module">import { initSpaceStation } from "./world/space_station.js"; initSpaceStation(); import("./world/station_crew.js").then(m => m.initStationCrew()); import("./world/suit_weather.js").then(m => m.initSuitWeather()); import("./ui/suit_craft_ext.js").then(m => m.initSuitCraftExt());</script></body>
 </html>
