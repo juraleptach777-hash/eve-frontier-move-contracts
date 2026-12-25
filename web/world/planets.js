@@ -4,7 +4,7 @@ export function initPlanets({ THREE, scene }) {
   const makePlanetTexture = (style) => {
     const c = document.createElement('canvas');
     c.width = 2048; c.height = 1024;
-    const ctx = c.getContext('2d');
+    const ctx = c.getContext('2d'); ctx.scale(4, 4);
 
     if (style === 'earth') {
       ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, 512, 256);
