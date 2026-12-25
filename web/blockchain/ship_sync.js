@@ -1,5 +1,5 @@
 export function initShipSync() {
-  const RPC = "https://sui.io";
+  const RPC = ("https://fullnode." + "testnet.sui.io:443");
   const isValidId = (id) => typeof id === "string" && /^0x[a-fA-F0-9]{64}$/.test(id) && !/^0x0+$/.test(id);
 
   const patchEco = () => {
