@@ -53,6 +53,8 @@ export function initPlanets({ THREE, scene }) {
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
     return tex;
   };
 
@@ -191,3 +193,4 @@ export function initPlanets({ THREE, scene }) {
     }
   };
 }
+
