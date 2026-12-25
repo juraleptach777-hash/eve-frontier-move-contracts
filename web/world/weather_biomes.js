@@ -1,4 +1,4 @@
-export function initPlanetWeather({ THREE, scene, groundGeo }) {
+﻿export function initPlanetWeather({ THREE, scene, groundGeo }) {
   const COUNT = 450;
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(COUNT * 3);
@@ -35,7 +35,7 @@ export function initPlanetWeather({ THREE, scene, groundGeo }) {
       } else if (biome === "storm") {
         h = Math.sin(x * 0.07 + Math.sin(y * 0.05) * 2.0) * 4.2;
       } else {
-        h = Math.sin(x * 0.1) * Math.cos(y * 0.1) * 3.5;
+        h = Math.sin(x * 0.1) * Math.cos(y * 0.1) * 3.5 + Math.sin(x * 0.31 + y * 0.17) * 0.9;
       }
       attr.setZ(i, h);
     }
