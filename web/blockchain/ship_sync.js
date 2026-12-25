@@ -33,18 +33,14 @@ export function initShipSync() {
         })
       });
       const json = await res.json();
-      const ships = (json?.result?.data || []).filter(o => o.data?.type?.includes("::ship::Ship"));
+      const ships = (json?.result?.data || []).filter(o => (o.data?.type || "").toLowerCase().includes("ship"));
       const best = ships[ships.length - 1]?.data?.objectId;
       if (isValidId(best)) {
         const prev = localStorage.getItem("my_ship_id");
         localStorage.setItem("my_ship_id", best);
         const inp = document.getElementById("ecoShipId");
         if (inp && !isValidId(inp.value.trim())) inp.value = best;
-        document.querySelectorAll("div, span").forEach(el => {
-          if (el.children.length === 0 && el.textContent?.includes("Не створено")) {
-            el.textContent = el.textContent.replace(/Не створено.*/, `${best.slice(0, 8)}...${best.slice(-4)}`);
-          }
-        });
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.nodeValue?.includes("Не створено")) n.nodeValue = n.nodeValue.replace(/Не створено[^)]*\)?/, `${best.slice(0, 8)}...${best.slice(-4)}`); }
         if (prev !== best) {
           const lg = document.getElementById("log");
           if (lg) lg.textContent += `\n[SUI-SYNC] Знайдено ваш NFT-корабель: ${best}`;
