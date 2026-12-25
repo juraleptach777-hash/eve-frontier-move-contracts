@@ -159,8 +159,10 @@ export function initSpaceStation() {
         if (dx || dz) {
           const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
           const mx = dx * cos + dz * sin, mz = dz * cos - dx * sin;
-          walker.position.x = Math.max(-39, Math.min(39, walker.position.x + mx));
-          walker.position.z = Math.max(-39, Math.min(39, walker.position.z + mz));
+          const nx = Math.max(-39, Math.min(39, walker.position.x + mx));
+const nz = Math.max(-39, Math.min(39, walker.position.z + mz));
+const hitW = (Math.abs(nz + 6) < 1.3 && Math.abs(nx) > 16) || (Math.abs(Math.abs(nx) - 16) < 1.3 && nz < -12);
+if (!hitW) { walker.position.x = nx; walker.position.z = nz; }
           walker.rotation.y = Math.atan2(mx, mz);
         }
         camera.position.set(walker.position.x + Math.sin(camYaw) * 11, walker.position.y + 6.2, walker.position.z + Math.cos(camYaw) * 11);
