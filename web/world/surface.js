@@ -130,7 +130,7 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
       halo.visible = hasHalo;
     },
     setPlanetTheme(col, name) {
-      groundMat.color.setHex(col); crysMat.color.setHex(col); crysMat.emissive.setHex(col);
+      groundMat.color.setHex(col); groundMat.roughness = 0.92; groundMat.metalness = 0.0; crysMat.color.setHex(col); crysMat.emissive.setHex(col);
       if (name) planetName = name; window._landTime = Date.now();
       weather.applyTheme(col, planetName, sun);
       explorer.position.set(0, 0, 2); explorer.rotation.y = 0;
@@ -199,3 +199,4 @@ export function initSurface({ THREE, camera }, keys, mouseMining, alienRaces) {
     }
   };
 }
+
