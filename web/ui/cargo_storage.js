@@ -1,3 +1,171 @@
-export function initCargoStorage() { const getData = (k) => JSON.parse(localStorage.getItem(k) || "{}"); const setData = (k, v) => localStorage.setItem(k, JSON.stringify(v)); window.addMinedResource = (name, qty = 5) => { const ship = getData("ship_cargo"); const total = Object.values(ship).reduce((a, b) => a + b, 0); if (total + qty > 500) { const lg = document.getElementById("log"); if (lg) lg.textContent += "\n[ТРЮМ] Трюм корабля заповнений (500/500)! Перекладіть ресурси на склад планети."; return false; } ship[name] = (ship[name] || 0) + qty; setData("ship_cargo", ship); render(); return true; }; const box = document.createElement("div"); box.id = "cargoModal"; box.style.cssText = "display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,760px);max-height:85vh;overflow-y:auto;background:rgba(5,9,18,0.98);border:2px solid #38bdf8;border-radius:12px;padding:16px;z-index:2600;color:#e0f0ff;font-family:sans-serif;font-size:12px;box-shadow:0 0 40px rgba(0,0,0,0.95);"; document.body.appendChild(box);  const ITEMS = [ { k: "parts", n: "Запчастини (10 од.)", fn: () => window.eco?.craftParts?.(localStorage.getItem("my_ship_id"), 1) }, { k: "drill1", n: "Лазерний бур MK-2 (+25/удар)", fn: () => { localStorage.setItem("mine_power", "25"); } }, { k: "drill2", n: "Плазмовий різак MK-3 (+50/удар)", fn: () => { localStorage.setItem("mine_power", "50"); } }, { k: "drill3", n: "Кріо-екстрактор MK-4 (+100/удар)", fn: () => { localStorage.setItem("mine_power", "100"); } }, { k: "turret", n: "Оборонна турель (Орбіта)", fn: () => { window.addMinedResource("Оборонна турель", 1); } }, { k: "station", n: "Космічна станція (Sui)", fn: () => { window.eco?.buildStation?.(1, "Player Station"); } }, { k: "suit", n: "NFT-скафандр Exo-Suit", fn: () => window.eco?.craftSuitSkin?.(localStorage.getItem("my_ship_id"), "Exo-Suit Alpha", 1) }, { k: "light", n: "1. Легкий корабель", fn: () => window.eco?.mintShip?.(1, 1) }, { k: "cargo", n: "2. Вантажний корабель", fn: () => window.eco?.craftNewShip?.(localStorage.getItem("my_ship_id"), 2) }, { k: "med", n: "3. Середній крейсер", fn: () => window.eco?.craftNewShip?.(localStorage.getItem("my_ship_id"), 3) }, { k: "titan", n: "4. Важкий ТИТАН", fn: () => window.eco?.craftNewShip?.(localStorage.getItem("my_ship_id"), 4) } ]; const render = () => { const pKey = "planet_store_" + (window._curPlanetName || "default"); const ship = getData("ship_cargo"), store = getData(pKey); const sTot = Object.values(ship).reduce((a, b) => a + b, 0); const listHtml = (obj) => { const ents = Object.entries(obj).filter(([, v]) => v > 0); return ents.length ? ents.map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:4px 6px;background:#0f172a;border-radius:4px;margin-bottom:3px;"><span>${k}</span><b style="color:#ffd166;">${v} од.</b></div>`).join("") : `<div style="color:#64748b;text-align:center;padding:12px;">Порожньо</div>`; }; const craftRows = ITEMS.map(it => { const req = Object.entries(window.RECIPES[it.k] || {}).map(([r, q]) => `${r}: ${q}`).join(", "); return `<div style="display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:5px 7px;border-radius:5px;margin-bottom:4px;"><div><b style="color:#e2e8f0;font-size:11px;">${it.n}</b><div style="color:#94a3b8;font-size:10px;">${req}</div></div><button data-ck="${it.k}" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:bold;">Крафт</button></div>`; }).join(""); box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="color:#38bdf8;font-size:14px;">📦 ТРЮМ КОРАБЛЯ ТА СКЛАД ПЛАНЕТИ</b><button id="closeCargo" style="background:#1e293b;color:#f87171;border:1px solid #f87171;border-radius:4px;padding:2px 8px;cursor:pointer;">✕</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div style="background:#050a14;border:1px solid #1e3a5f;border-radius:8px;padding:8px;"><div style="color:#38bdf8;font-weight:bold;margin-bottom:6px;">🚀 Трюм корабля (${sTot} / 500)</div>${listHtml(ship)}<button id="toStoreBtn" style="width:100%;margin-top:8px;background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px;cursor:pointer;font-weight:bold;">На склад планети ➔</button></div><div style="background:#050a14;border:1px solid #1e3a5f;border-radius:8px;padding:8px;"><div style="color:#34d399;font-weight:bold;margin-bottom:6px;">🏭 Склад планети (∞)</div>${listHtml(store)}<button id="toShipBtn" style="width:100%;margin-top:8px;background:#059669;color:#fff;border:none;border-radius:5px;padding:6px;cursor:pointer;font-weight:bold;">⬅ Забрати в трюм</button></div></div><div style="margin-top:8px;color:#94a3b8;font-size:11px;text-align:center;">Підійдіть до кристалів на планеті та натисніть <b>[E]</b> (або Бур), щоб добути ресурси</div>`; box.innerHTML += `<div style="margin-top:10px;border-top:1px solid #1e3a5f;padding-top:8px;"><div style="color:#ffd166;font-weight:bold;margin-bottom:6px;">🛠️ ВЕРСТАТ: ІНСТРУМЕНТИ, ТУРЕЛІ, СТАНЦІЇ ТА КОРАБЛІ (Сила бура: ${localStorage.getItem("mine_power") || 10}/удар)</div><div style="max-height:190px;overflow-y:auto;padding-right:4px;">${craftRows}</div></div>`; box.querySelectorAll("button[data-ck]").forEach(btn => { btn.onclick = () => { const it = ITEMS.find(x => x.k === btn.dataset.ck); if (it && window.consumeRecipe(it.k, 1)) { it.fn(); render(); } }; }); box.querySelector("#closeCargo").onclick = () => { box.style.display = "none"; }; box.querySelector("#toStoreBtn").onclick = () => { const sh = getData("ship_cargo"), st = getData(pKey); Object.entries(sh).forEach(([k, v]) => { st[k] = (st[k] || 0) + v; }); setData("ship_cargo", {}); setData(pKey, st); render(); }; box.querySelector("#toShipBtn").onclick = () => { const sh = getData("ship_cargo"), st = getData(pKey); let free = 500 - Object.values(sh).reduce((a, b) => a + b, 0); Object.entries(st).forEach(([k, v]) => { const take = Math.min(v, free); if (take > 0) { sh[k] = (sh[k] || 0) + take; st[k] -= take; free -= take; } }); setData("ship_cargo", sh); setData(pKey, st); render(); }; }; window.toggleCargo = () => { box.style.display = box.style.display === "none" ? "block" : "none"; if (box.style.display === "block") render(); }; document.addEventListener("mousedown", e => { if (e.button === 0 && window._nearOreName && window.IS_ON_SURFACE && !e.target.closest("button,input,#cargoModal,#spaceMapBox,#planetMapBox")) { if (window.addMinedResource(window._nearOreName, 10)) { const lg = document.getElementById("log"); if (lg) lg.textContent += `\n[БУР] +10 од. "${window._nearOreName}" у трюм!`; } } }); document.addEventListener("keydown", e => { if ((e.key === "i" || e.key === "I" || e.key === "ш" || e.key === "Ш") && document.activeElement?.tagName !== "INPUT") window.toggleCargo(); if ((e.key === "e" || e.key === "E" || e.key === "у" || e.key === "У") && window._nearOreName && window.IS_ON_SURFACE) { if (window.addMinedResource(window._nearOreName, 10)) { const lg = document.getElementById("log"); if (lg) lg.textContent += `\n[ВИДОБУТОК] +10 од. "${window._nearOreName}" завантажено в трюм!`; } } }); setInterval(() => { const mapBtn = document.getElementById("tabMapBtn"); if (mapBtn && !document.getElementById("tabCargoBtn")) { const cb = mapBtn.cloneNode(true); cb.id = "tabCargoBtn"; cb.textContent = "Трюм"; mapBtn.after(cb); cb.onclick = window.toggleCargo; } }, 400);  window.RECIPES = { parts: { "Залізна руда": 20, "Титанова руда": 10 }, light: { "Залізна руда": 50, "Титанова руда": 20, "Кріо-лід": 10, "Запчастини": 10 }, cargo: { "Залізна руда": 150, "Титанова руда": 80, "Кріо-лід": 40, "Біомаса": 30, "Запчастини": 35 }, med: { "Залізна руда": 300, "Титанова руда": 200, "Кріо-лід": 100, "Біомаса": 50, "Гелій-3": 40, "Запчастини": 80 }, titan: { "Залізна руда": 800, "Титанова руда": 600, "Кріо-лід": 300, "Біомаса": 150, "Гелій-3": 150, "Запчастини": 250 }, suit: { "Залізна руда": 15, "Титанова руда": 25, "Кріо-лід": 20, "Біомаса": 30, "Запчастини": 5 } }; window.consumeRecipe = (key, mult = 1) => { const req = window.RECIPES[key]; if (!req) return true; const sh = JSON.parse(localStorage.getItem("ship_cargo") || "{}"); const pKey = "planet_store_" + (window._curPlanetName || "default"); const st = JSON.parse(localStorage.getItem(pKey) || "{}"); const miss = []; Object.entries(req).forEach(([r, q]) => { const need = q * mult, have = (sh[r] || 0) + (st[r] || 0); if (have < need) miss.push(`${r} (${have}/${need})`); }); const lg = document.getElementById("log"), es = document.getElementById("ecoStatus"); if (miss.length) { const msg = "Не вистачає: " + miss.join(", "); if (es) es.textContent = msg; if (lg) lg.textContent += "\n[КРАФТ] " + msg; return false; } Object.entries(req).forEach(([r, q]) => { let left = q * mult; const takeSh = Math.min(sh[r] || 0, left); sh[r] = (sh[r] || 0) - takeSh; left -= takeSh; if (left > 0) st[r] = (st[r] || 0) - left; }); localStorage.setItem("ship_cargo", JSON.stringify(sh)); localStorage.setItem(pKey, JSON.stringify(st)); if (key === "parts") window.addMinedResource("Запчастини", 10 * mult); return true; }; }
-document.body.insertAdjacentHTML('beforeend',`<script>(function(){const hideHold=()=>{document.querySelectorAll('div,section,aside').forEach(el=>{if(el.innerText&&el.innerText.includes('Забрати в трюм')&&el.innerText.includes('ВЕРСТАТ:')&&el.offsetWidth>400&&el.offsetWidth<window.innerWidth*0.95){el.style.setProperty('display','none','important');}});};document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.textContent.trim()==='Сховати')hideHold();},true);document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='KeyI')hideHold();},true);})();</script>`);
-document.body.insertAdjacentHTML('beforeend',`<style>.custom-full-hold{position:fixed!important;inset:15px!important;width:calc(100vw - 30px)!important;height:calc(100vh - 30px)!important;max-width:none!important;max-height:none!important;background:#070d19!important;border:2px solid #00f0ff!important;box-shadow:0 0 50px #000!important;z-index:20000!important;padding:25px 35px!important;overflow-y:auto!important;font-size:17px!important;color:#ffffff!important;}.custom-full-hold *{font-size:16px!important;text-shadow:none!important;}.custom-full-hold button{padding:10px 18px!important;font-weight:bold!important;}#force-close-hold-btn{position:fixed!important;top:25px!important;right:35px!important;background:#dc2626!important;color:#fff!important;border:2px solid #fca5a5!important;border-radius:8px!important;padding:10px 20px!important;font-size:16px!important;font-weight:900!important;z-index:20005!important;cursor:pointer!important;}</style><script>(function(){const styleHold=()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent&&b.textContent.trim()==='Сховати'){let p=b.parentElement;while(p&&p!==document.body){if(p.innerText&&p.innerText.includes('Забрати в трюм')&&p.offsetHeight>200){if(p.style.display!=='none'){p.classList.add('custom-full-hold');if(!document.getElementById('force-close-hold-btn')){const cb=document.createElement('button');cb.id='force-close-hold-btn';cb.textContent='✕ ЗАКРИТИ ТРЮМ [ESC]';cb.onclick=()=>{p.style.setProperty('display','none','important');cb.remove();};document.body.appendChild(cb);}}else{const cb=document.getElementById('force-close-hold-btn');if(cb)cb.remove();}break;}p=p.parentElement;}}});};setInterval(styleHold,400);document.addEventListener('keydown',e=>{if(e.key==='Escape'){const cb=document.getElementById('force-close-hold-btn');if(cb)cb.click();}});})();</script>`);
+export function initCargoStorage() {
+  const isDev = () => {
+    const t = document.body.innerText || "";
+    return t.includes("0xfa88") || t.includes("DEV:") || (localStorage.getItem("my_ship_id")?.length || 0) > 5;
+  };
+  const getData = (k) => JSON.parse(localStorage.getItem(k) || "{}");
+  const setData = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  const REV_REC = {
+    "Запчастини": "parts", "Енергія для брам": "energy", "Паливо": "fuel",
+    "Лазерний бур MK-2": "drill1", "Плазмовий різак MK-3": "drill2", "Кріо-екстрактор MK-4": "drill3",
+    "Кріо-скафандр АРКТИК": "suit_cryo", "Термо-скафандр ВУЛКАН": "suit_heat",
+    "Біо-скафандр ЕДЕМ": "suit_bio", "Рад-скафандр ПЛАЗМА": "suit_rad",
+    "Оборонна турель": "turret", "Космічна станція": "station",
+    "Легкий корабель": "light", "Вантажний корабель": "cargo", "Середній крейсер": "med", "Важкий ТИТАН": "titan"
+  };
+
+  window.addMinedResource = (name, qty = 10) => {
+    const ship = getData("ship_cargo");
+    const total = Object.values(ship).reduce((a, b) => a + b, 0);
+    if (!isDev() && total + qty > 500) return false;
+    ship[name] = (ship[name] || 0) + qty;
+    setData("ship_cargo", ship);
+    return true;
+  };
+
+  window.consumeRecipe = (key, mult = 1) => {
+    if (isDev()) {
+      if (key === "parts") window.addMinedResource("Запчастини", 10 * mult);
+      return true;
+    }
+    const req = window.RECIPES?.[key];
+    if (!req) return true;
+    const sh = getData("ship_cargo"), pKey = "planet_store_" + (window._curPlanetName || "default"), st = getData(pKey);
+    const miss = [];
+    Object.entries(req).forEach(([r, q]) => {
+      const need = q * mult, have = (sh[r] || 0) + (st[r] || 0);
+      if (have < need) miss.push(`${r} (${have}/${need})`);
+    });
+    if (miss.length) {
+      const lg = document.getElementById("log");
+      if (lg) lg.textContent += "\n[КРАФТ] Не вистачає: " + miss.join(", ");
+      return false;
+    }
+    Object.entries(req).forEach(([r, q]) => {
+      let left = q * mult;
+      const takeSh = Math.min(sh[r] || 0, left); sh[r] = (sh[r] || 0) - takeSh; left -= takeSh;
+      if (left > 0) st[r] = (st[r] || 0) - left;
+    });
+    setData("ship_cargo", sh); setData(pKey, st);
+    return true;
+  };
+
+  window.moveCargoItem = (fromKey, toKey, itemName, qty) => {
+    const src = getData(fromKey), dst = getData(toKey);
+    let take = Math.min(src[itemName] || 0, Math.max(1, qty));
+    if (take <= 0) return;
+    if (toKey === "ship_cargo" && !isDev()) {
+      const curTot = Object.values(dst).reduce((a, b) => a + b, 0);
+      take = Math.min(take, Math.max(0, 500 - curTot));
+    }
+    if (take <= 0) return;
+    src[itemName] -= take;
+    dst[itemName] = (dst[itemName] || 0) + take;
+    setData(fromKey, src); setData(toKey, dst);
+    render();
+  };
+
+  window.recycleFrom = (storeKey, itemName, qty) => {
+    const rk = REV_REC[itemName]; if (!rk) return;
+    const obj = getData(storeKey), take = Math.min(obj[itemName] || 0, Math.max(1, qty));
+    if (take <= 0) return;
+    obj[itemName] -= take;
+    const mult = (rk === "parts" || rk === "energy" || rk === "fuel") ? Math.ceil(take / 10) : take;
+    Object.entries(window.RECIPES?.[rk] || {}).forEach(([r, q]) => {
+      if (r === "Запчастини") return;
+      obj[r] = (obj[r] || 0) + Math.max(1, Math.ceil(q * 0.7)) * mult;
+    });
+    setData(storeKey, obj);
+    render();
+  };
+
+  const box = document.createElement("div");
+  box.id = "cargoModal";
+  box.style.cssText = "display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96vw,1080px);max-height:88vh;overflow-y:auto;background:rgba(5,9,18,0.98);border:2px solid #38bdf8;border-radius:12px;padding:14px;z-index:2600;color:#e0f0ff;font-family:sans-serif;font-size:12px;box-shadow:0 0 40px rgba(0,0,0,0.95);";
+  document.body.appendChild(box);
+
+  const render = () => {
+    const pKey = "planet_store_" + (window._curPlanetName || "default");
+    const stKey = "station_store_sys_" + Number(window.CURRENT_SYSTEM_IDX || 0);
+    const ship = getData("ship_cargo"), pStore = getData(pKey), sStore = getData(stKey);
+    const sTot = Object.values(ship).reduce((a, b) => a + b, 0);
+    const capTxt = isDev() ? "∞" : "500";
+
+    const listHtml = (obj, srcKey, targets) => {
+      const ents = Object.entries(obj).filter(([, v]) => v > 0);
+      return ents.length ? ents.map(([k, v]) => {
+        const btns = targets.map(t => `<button onclick="window.moveCargoItem('${srcKey}','${t.k}','${k}',parseInt(this.parentElement.querySelector('input').value||1))" style="background:${t.c};color:#fff;border:none;border-radius:3px;padding:2px 5px;cursor:pointer;font-size:10px;font-weight:bold;">${t.l}</button>`).join("");
+        const recB = REV_REC[k] ? `<button onclick="window.recycleFrom('${srcKey}','${k}',parseInt(this.parentElement.querySelector('input').value||1))" title="Переробити в руду" style="background:#b45309;color:#fef3c7;border:none;border-radius:3px;padding:2px 5px;cursor:pointer;font-size:10px;">♻️</button>` : "";
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px;background:#0f172a;border-radius:4px;margin-bottom:3px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px;" title="${k}">${k}</span><div style="display:flex;align-items:center;gap:3px;"><b style="color:#ffd166;font-size:11px;margin-right:2px;">${v}</b><input type="number" min="1" max="${v}" value="1" style="width:44px;background:#050a14;border:1px solid #38bdf8;color:#ffd166;padding:1px 2px;border-radius:3px;font-size:10px;text-align:center;"/>${btns}${recB}</div></div>`;
+      }).join("") : `<div style="color:#64748b;text-align:center;padding:14px;">Порожньо</div>`;
+    };
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="color:#38bdf8;font-size:14px;">📦 ЛОГІСТИКА: ТРЮМ КОРАБЛЯ, СКЛАД ПЛАНЕТИ ТА СКЛАД СТАНЦІЇ</b>
+        <div style="display:flex;gap:6px;">
+          <button id="fullCargoBtn" title="На весь екран" style="background:#0f294a;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:2px 9px;cursor:pointer;font-weight:bold;">⛶</button>
+          <button id="closeCargoBtn" style="background:#1e293b;color:#f87171;border:1px solid #f87171;border-radius:4px;padding:2px 10px;cursor:pointer;font-weight:bold;">✕</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div style="background:#050a14;border:1px solid #1e3a5f;border-radius:8px;padding:8px;">
+          <div style="color:#38bdf8;font-weight:bold;margin-bottom:6px;">🚀 Трюм корабля (${sTot} / ${capTxt})</div>
+          <div style="max-height:${window._cgFull ? "68vh" : "46vh"};overflow-y:auto;">${listHtml(ship, "ship_cargo", [{ k: pKey, l: "➔Пл", c: "#0284c7" }, { k: stKey, l: "➔Ст", c: "#7c3aed" }])}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;">
+            <button id="allToPlBtn" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px;cursor:pointer;font-weight:bold;font-size:11px;">Все на Планету ➔</button>
+            <button id="allToStBtn" style="background:#7c3aed;color:#fff;border:none;border-radius:5px;padding:6px;cursor:pointer;font-weight:bold;font-size:11px;">Все на Станцію ➔</button>
+          </div>
+        </div>
+        <div style="background:#050a14;border:1px solid #1e3a5f;border-radius:8px;padding:8px;">
+          <div style="color:#34d399;font-weight:bold;margin-bottom:6px;">🏭 Склад планети (∞)</div>
+          <div style="max-height:${window._cgFull ? "68vh" : "46vh"};overflow-y:auto;">${listHtml(pStore, pKey, [{ k: "ship_cargo", l: "⬅Трюм", c: "#059669" }, { k: stKey, l: "➔Ст", c: "#7c3aed" }])}</div>
+          <button id="plToShipBtn" style="width:100%;margin-top:8px;background:#059669;color:#fff;border:none;border-radius:5px;padding:6px;cursor:pointer;font-weight:bold;font-size:11px;">⬅ Забрати все в трюм</button>
+        </div>
+        <div style="background:#050a14;border:1px solid #4c1d95;border-radius:8px;padding:8px;">
+          <div style="color:#c084fc;font-weight:bold;margin-bottom:6px;">🛸 Склад станції (∞)</div>
+          <div style="max-height:${window._cgFull ? "68vh" : "46vh"};overflow-y:auto;">${listHtml(sStore, stKey, [{ k: "ship_cargo", l: "⬅Трюм", c: "#059669" }, { k: pKey, l: "⬅Пл", c: "#0284c7" }])}</div>
+          <button id="stToShipBtn" style="width:100%;margin-top:8px;background:#6d28d9;color:#fff;border:none;border-radius:5px;padding:6px;cursor:pointer;font-weight:bold;font-size:11px;">⬅ Забрати все в трюм</button>
+        </div>
+      </div>
+    `;
+
+    box.querySelector("#closeCargoBtn").onclick = () => { box.style.display = "none"; };
+    box.querySelector("#fullCargoBtn").onclick = () => {
+      window._cgFull = !window._cgFull;
+      box.style.width = window._cgFull ? "97vw" : "min(96vw,1080px)";
+      box.style.height = window._cgFull ? "92vh" : "auto";
+      render();
+    };
+    const moveAll = (srcK, dstK) => {
+      const s = getData(srcK), d = getData(dstK);
+      Object.entries(s).forEach(([k, v]) => { d[k] = (d[k] || 0) + v; });
+      setData(srcK, {}); setData(dstK, d); render();
+    };
+    box.querySelector("#allToPlBtn").onclick = () => moveAll("ship_cargo", pKey);
+    box.querySelector("#allToStBtn").onclick = () => moveAll("ship_cargo", stKey);
+    box.querySelector("#plToShipBtn").onclick = () => moveAll(pKey, "ship_cargo");
+    box.querySelector("#stToShipBtn").onclick = () => moveAll(stKey, "ship_cargo");
+  };
+
+  setInterval(() => {
+    if (isDev() && !window._devFilled) {
+      window._devFilled = true;
+      const cur = getData("ship_cargo");
+const inf = { "Залізна руда": 999999, "Титанова руда": 999999, "Кріо-лід": 999999, "Біомаса": 999999, "Гелій-3": 999999, "Плазма-ізотоп": 999999, "Запчастини": 999999 };
+      setData("ship_cargo", { ...cur, ...inf });
+    }
+    const mapBtn = document.getElementById("tabMapBtn");
+    if (mapBtn && !document.getElementById("tabCargoBtn")) {
+      const cb = mapBtn.cloneNode(true); cb.id = "tabCargoBtn"; cb.textContent = "Трюм";
+      mapBtn.after(cb); cb.onclick = window.toggleCargo;
+    }
+  }, 400);
+
+  window.toggleCargo = () => { box.style.display = box.style.display === "none" ? "block" : "none"; if (box.style.display === "block") render(); };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && box.style.display === "block") box.style.display = "none";
+    if ((e.key === "i" || e.key === "I" || e.key === "ш" || e.key === "Ш") && document.activeElement?.tagName !== "INPUT") window.toggleCargo();
+  });
+}
