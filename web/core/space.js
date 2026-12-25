@@ -15,7 +15,7 @@ export async function initSpace() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.3;
   document.getElementById("space").appendChild(renderer.domElement);
 
   // Кінематографічний рендер із Bloom-сяйвом
