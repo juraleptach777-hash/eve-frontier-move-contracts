@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
@@ -97,8 +97,8 @@ const planets = initPlanets(core);
     };
 
     initSui(shipCtrl, suits);
-initSpaceRadar({ THREE: core.THREE, shipCtrl, planets });
-initCargoStorage(); import("./ui/craft_panel.js?v=9").then(m => m.initCraftPanel());
+initSpaceRadar({ THREE: core.THREE, shipCtrl, planets }); window.THREE = core.THREE; window._threeCore = core; window.shipCtrl = shipCtrl;
+initCargoStorage(); import("./ui/craft_panel.js?v=9").then(m => m.initCraftPanel()); import("./ui/market_hd.js").then(m => setTimeout(() => m.initMarketHD(), 500)); import("./core/pbr_upgrade.js").then(m => m.initPBRGraphics()); 
 applyFullHD({ THREE: core.THREE, core, planets });
 initSystemSkies({ THREE: core.THREE, core });
 initCosmicAnomalies({ THREE: core.THREE, core, shipCtrl });
@@ -128,5 +128,5 @@ planets.update();
   <script type="module" src="./ui/window_manager.js"></script>
   <script type="module" src="./ui/dev_monitor.js"></script>
   <script type="module" src="./ui/architect_panel.js"></script>
-<script>new MutationObserver(() => document.querySelectorAll("button").forEach(b => { if (/1\.\s*(Створити|Mint)/i.test(b.textContent)) b.remove(); })).observe(document.body, { childList: true, subtree: true, characterData: true });</script></body>
+<script>new MutationObserver(() => document.querySelectorAll("button").forEach(b => { if (/1\.\s*(Створити|Mint)/i.test(b.textContent)) b.remove(); })).observe(document.body, { childList: true, subtree: true, characterData: true });</script><script type="module">import { initSpaceStation } from "./world/space_station.js"; initSpaceStation();</script></body>
 </html>
