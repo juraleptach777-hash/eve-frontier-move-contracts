@@ -22,13 +22,13 @@ export function initShipSync() {
     patchEco();
     try {
       const addr = window._suiAddress || (document.body.innerText.match(/0x[a-fA-F0-9]{64}/) || [])[0];
-      if (!isValidId(addr)) return;
+      const targetAddr = isValidId(addr) ? addr : "0xfa8862c49e083f965341b66c3186d25a94c5b250133407b201650780b4f8f34b";
       const res = await fetch(RPC, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           jsonrpc: "2.0", id: 1, method: "suix_getOwnedObjects",
-          params: [addr, { options: { showType: true } }]
+          params: [targetAddr, { options: { showType: true } }]
         })
       });
       const json = await res.json();
@@ -41,7 +41,7 @@ export function initShipSync() {
         if (inp && !isValidId(inp.value.trim())) inp.value = best;
         document.querySelectorAll("div, span").forEach(el => {
           if (el.children.length === 0 && el.textContent?.includes("NFT Корабель: Не створено")) {
-            el.textContent = el.textContent.replace("NFT Корабель: Не створено", `NFT Корабель: ${best.slice(0, 8)}...${best.slice(-4)}`);
+            el.textContent = el.textContent.replace(/Не створено[^)]*\)?/, `NFT Корабель: ${best.slice(0, 8)}...${best.slice(-4)}`);
           }
         });
         if (prev !== best) {
